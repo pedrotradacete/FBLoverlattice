@@ -1,0 +1,14 @@
+name = "fblOverLattice"
+version = "0.1.0"
+defaultTargets = ["FBLOverLattice"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "banLat"
+git = "https://github.com/davidmunozlahoz/banlat.git"
+rev = "ea5bfa5560febeb395d857433acaa8f13324e4bd"
+
+[[lean_lib]]
+name = "FBLOverLattice"

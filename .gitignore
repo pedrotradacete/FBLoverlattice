@@ -1,0 +1,6 @@
+.lake/
+
+# Local paper and agent instructions
+/paper.tex
+/AGENTS_Phase1.md
+/AGENTS_Phase2.md
