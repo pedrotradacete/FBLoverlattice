@@ -33,8 +33,8 @@ run_cmd do
 
 #print axioms FBLOverLattice.exists_unique_lift
 #print axioms FBLOverLattice.unique_free
-#print axioms FBLOverLattice.norm_eq_freeNorm
-#print axioms FBLOverLattice.exists_functionModel_isometry
+#print axioms FBLOverLattice.norm_equiv_freeNorm
+#print axioms FBLOverLattice.exists_functionModel_isomorphism
 #print axioms FBLOverLattice.exists_AM_representation
 #print axioms FBLOverLattice.strongNakano_iff_endpoints
 #print axioms FBLOverLattice.density_FBL

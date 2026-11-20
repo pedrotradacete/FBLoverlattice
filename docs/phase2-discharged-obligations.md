@@ -7,9 +7,12 @@ tracks declarations moved into supporting modules.
 
 The snapshot contains **154 proof obligations in 136 declarations**: **115 theorem
 proofs** and **39 construction-field proofs in 21 definitions or instances**. The
-current source replaces 153 original placeholders. Of the original obligations,
-**152 are fully discharged**, **one has a provisional proof**, and **one remains
-unproved**. Thus 134 of the 136 original declarations are fully proved.
+current source has no remaining placeholders. Of the original obligations,
+**152 are proved with their original statements**; **two exact representation
+claims were replaced at the user's request, and their corrected statements
+are proved**. Thus 134 original declarations are proved unchanged, and the
+other two have proved replacements. The removed exact statements are not
+claimed as proved.
 
 | Original module | Theorem obligations | Construction-field obligations | Total |
 | --- | ---: | ---: | ---: |
@@ -27,21 +30,21 @@ Status meanings:
 - **Proved**: the declaration and its dependencies have no proof placeholder or
   custom axiom; the axiom audit reports only `propext`, `Classical.choice`, and/or
   `Quot.sound`.
-- **Unproved**: `norm_eq_freeNorm` still contains the remaining proof placeholder
-  for the general infinite-lattice norm identity.
-- **Provisional**: `exists_functionModel_isometry` has a completed proof term, but
-  it depends on `norm_eq_freeNorm` and therefore still depends on `sorryAx`.
+- **Replaced; proved**: the original exact statement was removed by explicit
+  user instruction. Its replacement states either uniform norm equivalence or
+  a lattice isomorphism with forward bound one and inverse bound two, and passes
+  the same strict axiom audit.
 
-All 136 original declarations were inspected using `#print axioms`, importing the
-current `FBLOverLattice.Examples` and `FBLOverLattice.Auxiliary` modules. Running
-`lake env lean /tmp/ObligationRegisterAudit.lean` succeeded. Exactly the two
-explicitly marked declarations depend on `sorryAx`; no other original declaration
-does. In particular, the powerset restriction isometry now uses the separately
-proved finite-retraction norm formula and is fully proved.
+The current audit `lake env lean scripts/AuditProofs.lean` checks all 761
+elaborated project declarations, including private and generated declarations,
+and passes with no unfinished dependencies or custom axioms. The powerset
+restriction isometry continues to use the separately proved finite-retraction
+norm formula.
 
-The **115 original theorem headers compare verbatim after whitespace
-normalization**, allowing their intended relocations. The definition review found
-no changes to the underlying data. The endpoint and boundary definitions,
+The earlier Phase II audit compared the 115 original theorem headers after
+whitespace normalization. The present revision changes exactly two of those
+statements, with the replacements recorded below. No underlying construction
+data or norm instance has changed. The endpoint and boundary definitions,
 order-density predicates, quasi-interior criterion, separating series, truncation,
 and the author's uniform-constant interpretation of the strong Nakano property
 are preserved. Construction rows below count each original proof field, including
@@ -75,7 +78,7 @@ not additional obligations.
 | `continuous_repr` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L309) | Proved |
 | `repr_homogeneous` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L346) | Proved |
 | `repr_freeENorm_ne_top` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L431) | Proved |
-| `norm_eq_freeNorm` | 1 | [Representation](../FBLOverLattice/Representation.lean#L10) | Unproved |
+| `norm_eq_freeNorm` → `norm_equiv_freeNorm` | 1 | [Representation](../FBLOverLattice/Representation.lean#L31) | Replaced; proved |
 | `abs_repr_le_norm` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L436) | Proved |
 | `repr_injective` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L481) | Proved |
 | `le_iff_repr_le` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L496) | Proved |
@@ -89,17 +92,17 @@ not additional obligations.
 
 | Declaration | Original holes | Current module | Status |
 | --- | ---: | --- | --- |
-| `finiteHomogeneousSublattice`<br>Fields: `zero_mem'`, `add_mem'`, `smul_mem'`, `sup_mem'` | 4 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L19) | Proved |
-| `functionSpaceNormedAddCommGroup`<br>Instance: `NormedAddCommGroup (FunctionSpace L)`<br>Fields: `norm_nonneg`, `norm_smul`, `norm_triangle`, `norm_eq_zero_iff` | 4 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L49) | Proved |
-| `functionSpaceNormedVectorLattice`<br>Instance: `NormedVectorLattice (FunctionSpace L)`<br>Fields: `solid`, `norm_smul` | 2 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L80) | Proved |
-| `functionSpaceBanachLattice`<br>Instance: `BanachLattice (FunctionSpace L)`<br>Fields: `complete` (now supplied by `functionSpaceCompleteSpace`) | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L162) | Proved |
-| `coordinateVector`<br>Fields: finite-free-norm membership proof | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L166) | Proved |
-| `exists_functionModel_isometry` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L182) | Provisional |
-| `norm_comparison` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L247) | Proved |
-| `continuousHomogeneousSublattice`<br>Fields: `zero_mem'`, `add_mem'`, `smul_mem'`, `sup_mem'` | 4 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L252) | Proved |
-| `continuousHomogeneous_isClosed` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L261) | Proved |
-| `amModelAMSpace`<br>Instance: `AMSpace (AMModel L)`<br>Fields: `norm_add_eq_max_of_inf_eq_zero` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L277) | Proved |
-| `exists_AM_representation` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L286) | Proved |
+| `finiteHomogeneousSublattice`<br>Fields: `zero_mem'`, `add_mem'`, `smul_mem'`, `sup_mem'` | 4 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L20) | Proved |
+| `functionSpaceNormedAddCommGroup`<br>Instance: `NormedAddCommGroup (FunctionSpace L)`<br>Fields: `norm_nonneg`, `norm_smul`, `norm_triangle`, `norm_eq_zero_iff` | 4 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L50) | Proved |
+| `functionSpaceNormedVectorLattice`<br>Instance: `NormedVectorLattice (FunctionSpace L)`<br>Fields: `solid`, `norm_smul` | 2 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L81) | Proved |
+| `functionSpaceBanachLattice`<br>Instance: `BanachLattice (FunctionSpace L)`<br>Fields: `complete` (now supplied by `functionSpaceCompleteSpace`) | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L163) | Proved |
+| `coordinateVector`<br>Fields: finite-free-norm membership proof | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L167) | Proved |
+| `exists_functionModel_isometry` → `exists_functionModel_isomorphism` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L184) | Replaced; proved |
+| `norm_comparison` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L256) | Proved |
+| `continuousHomogeneousSublattice`<br>Fields: `zero_mem'`, `add_mem'`, `smul_mem'`, `sup_mem'` | 4 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L261) | Proved |
+| `continuousHomogeneous_isClosed` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L270) | Proved |
+| `amModelAMSpace`<br>Instance: `AMSpace (AMModel L)`<br>Fields: `norm_add_eq_max_of_inf_eq_zero` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L286) | Proved |
+| `exists_AM_representation` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L295) | Proved |
 
 ## Originally `Structure.lean`
 
@@ -220,13 +223,14 @@ not additional obligations.
 | `coordinate_zero_empty_interior` | 1 | [DualPaths](../FBLOverLattice/DualPaths.lean#L110) | Proved |
 | `quasiInteriorPoint_repr_pos` | 1 | [Auxiliary](../FBLOverLattice/Auxiliary.lean#L79) | Proved |
 
-## Remaining dependency
+## Corrected representation dependencies
 
 The finite-lattice exact norm formula, the norm formula for lattices with finite
 retractions, and reduction to the distributive canonical image are proved in
-`FiniteExactNorm`, `FiniteRetractionNorm`, and `CanonicalNormReduction`. They do not
-finish the general infinite-lattice case. The proposed auxiliary finite-extension
-lemma has a counterexample; this does not itself disprove `norm_eq_freeNorm`.
-The main formalization report records the remaining mathematical issue and the
-project build and strict-audit results. This register does not claim completion
-of the entire formalization.
+`FiniteExactNorm`, `FiniteRetractionNorm`, and `CanonicalNormReduction`, and remain
+unchanged. For general lattices, `norm_equiv_freeNorm` combines
+`freeNorm_repr_le_norm`, `norm_asContinuousFunction_le_freeNorm`, and
+`norm_le_two_norm_asContinuousFunction`. The corrected function-model theorem
+uses this estimate to obtain closed range and a bounded inverse. No proof of
+the removed general equality or isometry is asserted. The amended formalization
+passes the complete build, source-placeholder audit, and strict axiom audit.

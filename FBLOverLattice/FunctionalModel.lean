@@ -4,8 +4,9 @@ import BanLat.Examples.CofK.Basic
 
 /-! # The second, functional construction in Section 2
 
-Both the quotient model and the closed function lattice are concrete. The
-identification between them is a Phase II theorem, not an assumed data field.
+Both the quotient model and the closed function lattice are concrete. Their
+canonical identification is contractive with inverse bounded by two; the
+finite-family norm is not identified with the quotient norm in general.
 -/
 
 noncomputable section
@@ -178,23 +179,25 @@ instance (L : Type u) [Lattice L] : BanachLattice (FunctionModel L) :=
   (generatedFunctionLattice L).banachLatticeCoe
     (VectorSublattice.isClosed_topologicalClosure _)
 
-/-- Section 2: equivalence of the quotient and functional constructions. -/
-theorem exists_functionModel_isometry (L : Type u) [DistribLattice L] [Nonempty L] :
-    ∃ e : BanachLatEquiv (FBL L) (FunctionModel L),
-      ∀ f φ, (e f).val.val φ = repr f φ := by
+/-- Section 2: the quotient and functional constructions are canonically lattice
+isomorphic, with forward norm at most one and inverse norm at most two. -/
+theorem exists_functionModel_isomorphism (L : Type u) [DistribLattice L] [Nonempty L] :
+    ∃ e : VecLatEquiv (FBL L) (FunctionModel L),
+      (∀ f φ, (e f).val.val φ = repr f φ) ∧
+      (∀ f, ‖e f‖ ≤ ‖f‖) ∧ (∀ g, ‖e.symm g‖ ≤ 2 * ‖g‖) := by
   let U : VecLatHom (FBL L) (FunctionSpace L) := {
     toFun := fun f => ⟨repr f, repr_homogeneous f, repr_freeENorm_ne_top f⟩
     map_add' := fun f g => Subtype.ext (funext fun φ => (evalCLM φ).map_add f g)
     map_smul' := fun r f => Subtype.ext (funext fun φ => (evalCLM φ).map_smul r f)
     map_sup' := fun f g => Subtype.ext (funext fun φ => (repr_isVecLatHom φ).map_sup' f g)
     map_inf' := fun f g => Subtype.ext (funext fun φ => (repr_isVecLatHom φ).map_inf' f g) }
-  let Ui : FBL L →ₗᵢ[ℝ] FunctionSpace L := {
-    toLinearMap := U.toLinearMap
-    norm_map' := fun f => (norm_eq_freeNorm f).symm }
+  let Uc : FBL L →L[ℝ] FunctionSpace L := U.toContinuousLinearMap
+  have hanti : AntilipschitzWith 2 Uc :=
+    Uc.antilipschitz_of_bound (fun f => norm_le_two_freeNorm f)
   have hdelta (x : L) : U (delta x) = coordinateVector x :=
     Subtype.ext (funext fun φ => repr_delta x φ)
   have hrange : IsClosed (U.range : Set (FunctionSpace L)) :=
-    Ui.isometry.isClosedEmbedding.isClosed_range
+    hanti.isClosed_range Uc.uniformContinuous
   have htarget : (generatedFunctionLattice L : Set (FunctionSpace L)) ⊆ U.range := by
     apply closure_minimal _ hrange
     apply VectorSublattice.generated_le
@@ -225,23 +228,29 @@ theorem exists_functionModel_isometry (L : Type u) [DistribLattice L] [Nonempty 
     rw [hdelta]
     exact subset_closure (VectorSublattice.subset_generated _ ⟨x, rfl⟩)
   have hclosed : IsClosed (S : Set (FBL L)) :=
-    (VectorSublattice.isClosed_topologicalClosure _).preimage Ui.continuous
+    (VectorSublattice.isClosed_topologicalClosure _).preimage Uc.continuous
   have hmem (f : FBL L) : U f ∈ generatedFunctionLattice L :=
     closure_minimal hgen hclosed ((dense_FVL L) f)
-  let V : FBL L →ₗᵢ[ℝ] FunctionModel L := {
+  let V : VecLatHom (FBL L) (FunctionModel L) := {
     toFun := fun f => ⟨U f, hmem f⟩
     map_add' := fun f g => Subtype.ext (U.map_add' f g)
     map_smul' := fun r f => Subtype.ext (U.map_smul' r f)
-    norm_map' := Ui.norm_map }
+    map_sup' := fun f g => Subtype.ext (U.map_sup' f g)
+    map_inf' := fun f g => Subtype.ext (U.map_inf' f g) }
+  have hinj : Function.Injective V := fun _ _ h =>
+    hanti.injective (congrArg (fun g : FunctionModel L => g.val) h)
   have hsurj : Function.Surjective V := by
     intro g
     obtain ⟨f, hf⟩ := htarget g.property
     exact ⟨f, Subtype.ext hf⟩
-  let e : BanachLatEquiv (FBL L) (FunctionModel L) := {
-    toLinearIsometryEquiv := LinearIsometryEquiv.ofSurjective V hsurj
-    map_sup' := fun f g => Subtype.ext (U.map_sup' f g)
-    map_inf' := fun f g => Subtype.ext (U.map_inf' f g) }
-  exact ⟨e, fun _ _ => rfl⟩
+  let e : VecLatEquiv (FBL L) (FunctionModel L) := {
+    toLinearEquiv := LinearEquiv.ofBijective V.toLinearMap ⟨hinj, hsurj⟩
+    map_sup' := V.map_sup'
+    map_inf' := V.map_inf' }
+  have hbound (f : FBL L) : ‖f‖ ≤ 2 * ‖e.toLinearEquiv f‖ := norm_le_two_freeNorm f
+  refine ⟨e, fun _ _ => rfl, fun f => freeNorm_repr_le_norm f, ?_⟩
+  exact fun g => (hbound (e.toLinearEquiv.symm g)).trans_eq
+    (congrArg (fun h : FunctionModel L => 2 * ‖h‖) (e.toLinearEquiv.apply_symm_apply g))
 
 /-- Norm comparison needed for the uniform-approximation arguments in Sections 4 and 6. -/
 theorem norm_comparison {L : Type u} [DistribLattice L] [Nonempty L] (f : FBL L) :
