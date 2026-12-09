@@ -15,25 +15,25 @@ The following declarations compile without a placeholder dependency:
 
 | Scope | Declaration | Reason |
 | --- | --- | --- |
-| Arbitrary nonempty lattices | `norm_equiv_freeNorm` in `Representation.lean` | The independent factor-two uniform-norm estimate and the one-character bound imply uniform equivalence with the finite-family norm. |
-| Nonempty distributive lattices | `exists_functionModel_isomorphism` in `FunctionalModel.lean` | Norm control gives closed range; density gives the canonical lattice isomorphism with inverse bounded by two. |
-| Finite lattices | `norm_eq_freeNorm_finite` in `FiniteExactNorm.lean` | The exact free-set norm, finite-cube homogeneous extension, and cutoff perturbation estimate. |
-| Lattices whose finite subsets admit finite-range retractions | `norm_eq_freeNorm_of_finite_retractions` in `FiniteRetractionNorm.lean` | Every finite lattice expression factors through a finite lattice; density and norm continuity extend the equality. |
-| Powerset lattices | `powerset_finite_retractions` in `PowersetRetractions.lean` | Select one representative of each membership pattern of the finite family of subsets. Pullback under this selection fixes the family and has finite range. |
-| Nonempty linear orders | `linearOrder_finite_retractions` and `norm_eq_freeNorm_chain` in `ChainExactNorm.lean` | Round down to the finite selected set, using its minimum below the selected set. The resulting monotone finite-range map fixes every selected point. |
-| Arbitrary lattices, conditional on the distributive image | `norm_eq_freeNorm_of_canonical_range` in `CanonicalNormReduction.lean` | Scalar characters and admissible families descend to and pull back from the canonical distributive image. |
+| Arbitrary nonempty lattices | `norm_equiv_freeNorm` in `Representation/NormEquivalence.lean` | The independent factor-two uniform-norm estimate and the one-character bound imply uniform equivalence with the finite-family norm. |
+| Nonempty distributive lattices | `exists_functionModel_isomorphism` in `Representation/FunctionModel.lean` | Norm control gives closed range; density gives the canonical lattice isomorphism with inverse bounded by two. |
+| Finite lattices | `norm_eq_freeNorm_finite` in `Norms/Finite.lean` | The exact free-set norm, finite-cube homogeneous extension, and cutoff perturbation estimate. |
+| Lattices whose finite subsets admit finite-range retractions | `norm_eq_freeNorm_of_finite_retractions` in `Norms/FiniteRetractions.lean` | Every finite lattice expression factors through a finite lattice; density and norm continuity extend the equality. |
+| Powerset lattices | `powerset_finite_retractions` in `Lattice/PowersetRetractions.lean` | Select one representative of each membership pattern of the finite family of subsets. Pullback under this selection fixes the family and has finite range. |
+| Nonempty linear orders | `linearOrder_finite_retractions` and `norm_eq_freeNorm_chain` in `Norms/Chains.lean` | Round down to the finite selected set, using its minimum below the selected set. The resulting monotone finite-range map fixes every selected point. |
+| Arbitrary lattices, conditional on the distributive image | `norm_eq_freeNorm_of_canonical_range` in `Norms/CanonicalReduction.lean` | Scalar characters and admissible families descend to and pull back from the canonical distributive image. |
 
 In particular, Example 4.4's `powerset_restriction_isometry` now uses the
 powerset specialization and is independent of the unrestricted norm
 identity. Its axiom audit reports only `propext`, `Classical.choice`, and
-`Quot.sound`. The focused Lake build
+`Quot.sound`. These modules can also be built directly with
 
 ```sh
-lake build FBLOverLattice.PowersetRetractions FBLOverLattice.Examples
+lake build FBLOverLattice.Lattice.PowersetRetractions FBLOverLattice.Examples.Paper
 ```
 
-completed successfully. The current complete project build and strict axiom
-audit both pass, with no remaining proof placeholders; see `FORMALIZATION.md`.
+The current complete project build includes both modules, and the strict axiom
+audit passes with no remaining proof placeholders; see `FORMALIZATION.md`.
 
 The easy inequality `freeNorm (repr f) ≤ ‖f‖` is proved for every lattice
 by `freeNorm_repr_le_norm`. The continuity reduction

@@ -5,6 +5,11 @@ This register accounts for every proof placeholder in the saved Phase I snapshot
 namespace. The original module determines the grouping; the current module column
 tracks declarations moved into supporting modules.
 
+Current module links use the topic folders listed in `FORMALIZATION.md`.
+The “Originally” headings retain the module names from the Phase I snapshot.
+Moving the modules changed imports only, preserving all proof bodies and
+declaration doc-comments.
+
 The snapshot contains **154 proof obligations in 136 declarations**: **115 theorem
 proofs** and **39 construction-field proofs in 21 definitions or instances**. The
 current source has no remaining placeholders. Of the original obligations,
@@ -41,6 +46,21 @@ and passes with no unfinished dependencies or custom axioms. The powerset
 restriction isometry continues to use the separately proved finite-retraction
 norm formula.
 
+The documentation and BanLat reuse pass preserves all declaration headers.
+All 442 explicit declarations, including three local instances omitted by the
+earlier inventory, now have explanatory doc-comments. The source audit
+`python3 scripts/audit_docstrings.py` and a Lean environment check both confirm
+442 documented declarations. Principal-gauge completeness now uses BanLat's
+uniform-completeness theorem, with the zero and modulus reductions preserving
+the original generality. Other simplifications reuse library inclusions,
+composition laws and the existing generator-extensionality theorem. Details
+are recorded in `FORMALIZATION.md`; the obligation statuses below are unchanged.
+
+The subsequent paper-reference pass adds numbered source citations to the
+corresponding doc-comments and identifies supporting assertions by the proof
+they serve. This changes comments only; declaration links below track the
+updated source locations.
+
 The earlier Phase II audit compared the 115 original theorem headers after
 whitespace normalization. The present revision changes exactly two of those
 statements, with the replacements recorded below. No underlying construction
@@ -56,172 +76,172 @@ not additional obligations.
 
 | Declaration | Original holes | Current module | Status |
 | --- | ---: | --- | --- |
-| `relationIdeal_isClosed` | 1 | [Basic](../FBLOverLattice/Basic.lean#L96) | Proved |
-| `delta`<br>Fields: `map_sup'`, `map_inf'` | 2 | [Basic](../FBLOverLattice/Basic.lean#L116) | Proved |
-| `norm_delta_le_one` | 1 | [Basic](../FBLOverLattice/Basic.lean#L134) | Proved |
-| `dense_FVL` | 1 | [Basic](../FBLOverLattice/Basic.lean#L163) | Proved |
-| `exists_unique_lift` | 1 | [Basic](../FBLOverLattice/Basic.lean#L224) | Proved |
-| `lift_isVecLatHom` | 1 | [Basic](../FBLOverLattice/Basic.lean#L280) | Proved |
-| `lift_delta` | 1 | [Basic](../FBLOverLattice/Basic.lean#L287) | Proved |
-| `norm_lift` | 1 | [Basic](../FBLOverLattice/Basic.lean#L294) | Proved |
-| `unique_free` | 1 | [Basic](../FBLOverLattice/Basic.lean#L518) | Proved |
+| `relationIdeal_isClosed` | 1 | [Construction.Basic](../FBLOverLattice/Construction/Basic.lean#L96) | Proved |
+| `delta`<br>Fields: `map_sup'`, `map_inf'` | 2 | [Construction.Basic](../FBLOverLattice/Construction/Basic.lean#L121) | Proved |
+| `norm_delta_le_one` | 1 | [Construction.Basic](../FBLOverLattice/Construction/Basic.lean#L139) | Proved |
+| `dense_FVL` | 1 | [Construction.Basic](../FBLOverLattice/Construction/Basic.lean#L168) | Proved |
+| `exists_unique_lift` | 1 | [Construction.Basic](../FBLOverLattice/Construction/Basic.lean#L232) | Proved |
+| `lift_isVecLatHom` | 1 | [Construction.Basic](../FBLOverLattice/Construction/Basic.lean#L290) | Proved |
+| `lift_delta` | 1 | [Construction.Basic](../FBLOverLattice/Construction/Basic.lean#L298) | Proved |
+| `norm_lift` | 1 | [Construction.Basic](../FBLOverLattice/Construction/Basic.lean#L307) | Proved |
+| `unique_free` | 1 | [Construction.Basic](../FBLOverLattice/Construction/Basic.lean#L543) | Proved |
 
 ## Originally `Representation.lean`
 
 | Declaration | Original holes | Current module | Status |
 | --- | ---: | --- | --- |
-| `dualCompactSpace`<br>Instance: `CompactSpace (Dual L)`<br>Fields: `isCompact_univ` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L31) | Proved |
-| `coordinate_homogeneous` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L161) | Proved |
-| `coordinate_freeENorm_le_one` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L166) | Proved |
-| `repr_delta` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L272) | Proved |
-| `repr_isVecLatHom` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L277) | Proved |
-| `continuous_repr` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L309) | Proved |
-| `repr_homogeneous` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L346) | Proved |
-| `repr_freeENorm_ne_top` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L431) | Proved |
-| `norm_eq_freeNorm` → `norm_equiv_freeNorm` | 1 | [Representation](../FBLOverLattice/Representation.lean#L31) | Replaced; proved |
-| `abs_repr_le_norm` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L436) | Proved |
-| `repr_injective` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L481) | Proved |
-| `le_iff_repr_le` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L496) | Proved |
-| `delta_injective` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L509) | Proved |
-| `FVL_finite_support` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L528) | Proved |
-| `countable_support` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L550) | Proved |
-| `countable_coordinate_dependence` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L590) | Proved |
-| `exists_repr_of_continuous_homogeneous` | 1 | [RepresentationCore](../FBLOverLattice/RepresentationCore.lean#L638) | Proved |
+| `dualCompactSpace`<br>Instance: `CompactSpace (Dual L)`<br>Fields: `isCompact_univ` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L33) | Proved |
+| `coordinate_homogeneous` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L177) | Proved |
+| `coordinate_freeENorm_le_one` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L182) | Proved |
+| `repr_delta` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L297) | Proved |
+| `repr_isVecLatHom` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L302) | Proved |
+| `continuous_repr` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L341) | Proved |
+| `repr_homogeneous` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L378) | Proved |
+| `repr_freeENorm_ne_top` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L468) | Proved |
+| `norm_eq_freeNorm` → `norm_equiv_freeNorm` | 1 | [Representation.NormEquivalence](../FBLOverLattice/Representation/NormEquivalence.lean#L31) | Replaced; proved |
+| `abs_repr_le_norm` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L473) | Proved |
+| `repr_injective` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L523) | Proved |
+| `le_iff_repr_le` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L538) | Proved |
+| `delta_injective` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L551) | Proved |
+| `FVL_finite_support` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L572) | Proved |
+| `countable_support` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L595) | Proved |
+| `countable_coordinate_dependence` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L638) | Proved |
+| `exists_repr_of_continuous_homogeneous` | 1 | [Representation.Core](../FBLOverLattice/Representation/Core.lean#L689) | Proved |
 
 ## Originally `FunctionalModel.lean`
 
 | Declaration | Original holes | Current module | Status |
 | --- | ---: | --- | --- |
-| `finiteHomogeneousSublattice`<br>Fields: `zero_mem'`, `add_mem'`, `smul_mem'`, `sup_mem'` | 4 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L20) | Proved |
-| `functionSpaceNormedAddCommGroup`<br>Instance: `NormedAddCommGroup (FunctionSpace L)`<br>Fields: `norm_nonneg`, `norm_smul`, `norm_triangle`, `norm_eq_zero_iff` | 4 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L50) | Proved |
-| `functionSpaceNormedVectorLattice`<br>Instance: `NormedVectorLattice (FunctionSpace L)`<br>Fields: `solid`, `norm_smul` | 2 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L81) | Proved |
-| `functionSpaceBanachLattice`<br>Instance: `BanachLattice (FunctionSpace L)`<br>Fields: `complete` (now supplied by `functionSpaceCompleteSpace`) | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L163) | Proved |
-| `coordinateVector`<br>Fields: finite-free-norm membership proof | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L167) | Proved |
-| `exists_functionModel_isometry` → `exists_functionModel_isomorphism` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L184) | Replaced; proved |
-| `norm_comparison` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L256) | Proved |
-| `continuousHomogeneousSublattice`<br>Fields: `zero_mem'`, `add_mem'`, `smul_mem'`, `sup_mem'` | 4 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L261) | Proved |
-| `continuousHomogeneous_isClosed` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L270) | Proved |
-| `amModelAMSpace`<br>Instance: `AMSpace (AMModel L)`<br>Fields: `norm_add_eq_max_of_inf_eq_zero` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L286) | Proved |
-| `exists_AM_representation` | 1 | [FunctionalModel](../FBLOverLattice/FunctionalModel.lean#L295) | Proved |
+| `finiteHomogeneousSublattice`<br>Fields: `zero_mem'`, `add_mem'`, `smul_mem'`, `sup_mem'` | 4 | [Representation.FunctionModel](../FBLOverLattice/Representation/FunctionModel.lean#L20) | Proved |
+| `functionSpaceNormedAddCommGroup`<br>Instance: `NormedAddCommGroup (FunctionSpace L)`<br>Fields: `norm_nonneg`, `norm_smul`, `norm_triangle`, `norm_eq_zero_iff` | 4 | [Representation.FunctionModel](../FBLOverLattice/Representation/FunctionModel.lean#L57) | Proved |
+| `functionSpaceNormedVectorLattice`<br>Instance: `NormedVectorLattice (FunctionSpace L)`<br>Fields: `solid`, `norm_smul` | 2 | [Representation.FunctionModel](../FBLOverLattice/Representation/FunctionModel.lean#L90) | Proved |
+| `functionSpaceBanachLattice`<br>Instance: `BanachLattice (FunctionSpace L)`<br>Fields: `complete` (now supplied by `functionSpaceCompleteSpace`) | 1 | [Representation.FunctionModel](../FBLOverLattice/Representation/FunctionModel.lean#L181) | Proved |
+| `coordinateVector`<br>Fields: finite-free-norm membership proof | 1 | [Representation.FunctionModel](../FBLOverLattice/Representation/FunctionModel.lean#L185) | Proved |
+| `exists_functionModel_isometry` → `exists_functionModel_isomorphism` | 1 | [Representation.FunctionModel](../FBLOverLattice/Representation/FunctionModel.lean#L204) | Replaced; proved |
+| `norm_comparison` | 1 | [Representation.FunctionModel](../FBLOverLattice/Representation/FunctionModel.lean#L278) | Proved |
+| `continuousHomogeneousSublattice`<br>Fields: `zero_mem'`, `add_mem'`, `smul_mem'`, `sup_mem'` | 4 | [Representation.FunctionModel](../FBLOverLattice/Representation/FunctionModel.lean#L283) | Proved |
+| `continuousHomogeneous_isClosed` | 1 | [Representation.FunctionModel](../FBLOverLattice/Representation/FunctionModel.lean#L292) | Proved |
+| `amModelAMSpace`<br>Instance: `AMSpace (AMModel L)`<br>Fields: `norm_add_eq_max_of_inf_eq_zero` | 1 | [Representation.FunctionModel](../FBLOverLattice/Representation/FunctionModel.lean#L312) | Proved |
+| `exists_AM_representation` | 1 | [Representation.FunctionModel](../FBLOverLattice/Representation/FunctionModel.lean#L321) | Proved |
 
 ## Originally `Structure.lean`
 
 | Declaration | Original holes | Current module | Status |
 | --- | ---: | --- | --- |
-| `boundaryCompactSpace`<br>Instance: `CompactSpace (Boundary a b)`<br>Fields: `isCompact_univ` | 1 | [Structure](../FBLOverLattice/Structure.lean#L47) | Proved |
-| `endpointUnit_strong` | 1 | [Structure](../FBLOverLattice/Structure.lean#L62) | Proved |
-| `boundary_representation` | 1 | [Structure](../FBLOverLattice/Structure.lean#L72) | Proved |
-| `strong_separation` | 1 | [Structure](../FBLOverLattice/Structure.lean#L83) | Proved |
-| `strongUnit_iff_endpoints` | 1 | [Structure](../FBLOverLattice/Structure.lean#L91) | Proved |
-| `strongNakano_iff_endpoints` | 1 | [Structure](../FBLOverLattice/Structure.lean#L100) | Proved |
-| `density_FBL` | 1 | [Structure](../FBLOverLattice/Structure.lean#L111) | Proved |
-| `generators_separated` | 1 | [Structure](../FBLOverLattice/Structure.lean#L116) | Proved |
-| `separable_iff_countable` | 1 | [Structure](../FBLOverLattice/Structure.lean#L121) | Proved |
-| `interval_density_bounds` | 1 | [Structure](../FBLOverLattice/Structure.lean#L127) | Proved |
-| `orderDense_of_dense_constants` | 1 | [DenseSublattice](../FBLOverLattice/DenseSublattice.lean#L38) | Proved |
-| `isLUB_of_dense_constants` | 1 | [DenseSublattice](../FBLOverLattice/DenseSublattice.lean#L26) | Proved |
-| `orderDense_FVL_of_endpoints` | 1 | [Structure](../FBLOverLattice/Structure.lean#L139) | Proved |
-| `orderDense_FVL_of_countablyOrderBounded` | 1 | [Structure](../FBLOverLattice/Structure.lean#L152) | Proved |
-| `countablyOrderBounded_of_orderDense_FVL` | 1 | [Structure](../FBLOverLattice/Structure.lean#L162) | Proved |
-| `exists_nonconstant_dual_iff` | 1 | [DualPaths](../FBLOverLattice/DualPaths.lean#L32) | Proved |
-| `punctured_dual_pathConnected` | 1 | [DualPaths](../FBLOverLattice/DualPaths.lean#L92) | Proved |
-| `familyCozero_repr` | 1 | [Structure](../FBLOverLattice/Structure.lean#L178) | Proved |
-| `projectionBand_trivial` | 1 | [Structure](../FBLOverLattice/Structure.lean#L192) | Proved |
-| `not_dedekindSigmaComplete` | 1 | [Structure](../FBLOverLattice/Structure.lean#L203) | Proved |
-| `not_orderContinuousNorm` | 1 | [Structure](../FBLOverLattice/Structure.lean#L208) | Proved |
-| `no_atoms` | 1 | [Structure](../FBLOverLattice/Structure.lean#L213) | Proved |
-| `abs_delta_weakOrderUnit` | 1 | [Structure](../FBLOverLattice/Structure.lean#L218) | Proved |
-| `quasiInteriorPoint_iff` | 1 | [Structure](../FBLOverLattice/Structure.lean#L243) | Proved |
-| `summable_separatingSeries` | 1 | [Structure](../FBLOverLattice/Structure.lean#L253) | Proved |
-| `separatingSeries_quasiInteriorPoint` | 1 | [Structure](../FBLOverLattice/Structure.lean#L258) | Proved |
-| `truncate_tendsto_of_strictlyPositive` | 1 | [Structure](../FBLOverLattice/Structure.lean#L271) | Proved |
+| `boundaryCompactSpace`<br>Instance: `CompactSpace (Boundary a b)`<br>Fields: `isCompact_univ` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L51) | Proved |
+| `endpointUnit_strong` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L67) | Proved |
+| `boundary_representation` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L77) | Proved |
+| `strong_separation` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L89) | Proved |
+| `strongUnit_iff_endpoints` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L98) | Proved |
+| `strongNakano_iff_endpoints` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L109) | Proved |
+| `density_FBL` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L121) | Proved |
+| `generators_separated` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L126) | Proved |
+| `separable_iff_countable` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L132) | Proved |
+| `interval_density_bounds` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L140) | Proved |
+| `orderDense_of_dense_constants` | 1 | [Density.DenseSublattice](../FBLOverLattice/Density/DenseSublattice.lean#L43) | Proved |
+| `isLUB_of_dense_constants` | 1 | [Density.DenseSublattice](../FBLOverLattice/Density/DenseSublattice.lean#L30) | Proved |
+| `orderDense_FVL_of_endpoints` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L153) | Proved |
+| `orderDense_FVL_of_countablyOrderBounded` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L169) | Proved |
+| `countablyOrderBounded_of_orderDense_FVL` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L180) | Proved |
+| `exists_nonconstant_dual_iff` | 1 | [Order.DualPaths](../FBLOverLattice/Order/DualPaths.lean#L33) | Proved |
+| `punctured_dual_pathConnected` | 1 | [Order.DualPaths](../FBLOverLattice/Order/DualPaths.lean#L95) | Proved |
+| `familyCozero_repr` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L198) | Proved |
+| `projectionBand_trivial` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L213) | Proved |
+| `not_dedekindSigmaComplete` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L226) | Proved |
+| `not_orderContinuousNorm` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L232) | Proved |
+| `no_atoms` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L237) | Proved |
+| `abs_delta_weakOrderUnit` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L243) | Proved |
+| `quasiInteriorPoint_iff` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L270) | Proved |
+| `summable_separatingSeries` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L281) | Proved |
+| `separatingSeries_quasiInteriorPoint` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L287) | Proved |
+| `truncate_tendsto_of_strictlyPositive` | 1 | [Results.Structure](../FBLOverLattice/Results/Structure.lean#L301) | Proved |
 
 ## Originally `Operators.lean`
 
 | Declaration | Original holes | Current module | Status |
 | --- | ---: | --- | --- |
-| `dualMap`<br>Fields: dual lattice laws and bound | 1 | [Operators](../FBLOverLattice/Operators.lean#L52) | Proved |
-| `induced_isVecLatHom` | 1 | [Operators](../FBLOverLattice/Operators.lean#L62) | Proved |
-| `induced_delta` | 1 | [Operators](../FBLOverLattice/Operators.lean#L71) | Proved |
-| `norm_induced_le_one` | 1 | [Operators](../FBLOverLattice/Operators.lean#L75) | Proved |
-| `induced_repr` | 1 | [Operators](../FBLOverLattice/Operators.lean#L79) | Proved |
-| `induced_comp` | 1 | [Operators](../FBLOverLattice/Operators.lean#L92) | Proved |
-| `induced_id` | 1 | [Operators](../FBLOverLattice/Operators.lean#L101) | Proved |
-| `induced_surjective` | 1 | [Operators](../FBLOverLattice/Operators.lean#L107) | Proved |
-| `injective_of_induced_injective` | 1 | [Operators](../FBLOverLattice/Operators.lean#L151) | Proved |
-| `intervalSublattice`<br>Fields: `supClosed'`, `infClosed'` | 2 | [Operators](../FBLOverLattice/Operators.lean#L161) | Proved |
-| `intervalNonempty` | 1 | [Operators](../FBLOverLattice/Operators.lean#L167) | Proved |
-| `intervalRetraction`<br>Fields: `toFun` membership, `map_sup'`, `map_inf'` | 3 | [Operators](../FBLOverLattice/Operators.lean#L178) | Proved |
-| `interval_retract` | 1 | [Operators](../FBLOverLattice/Operators.lean#L191) | Proved |
-| `interval_induced_isometry` | 1 | [Operators](../FBLOverLattice/Operators.lean#L201) | Proved |
-| `induced_surjective_iff_image` | 1 | [Operators](../FBLOverLattice/Operators.lean#L240) | Proved |
-| `imageBoundaryMap`<br>Fields: boundary membership proof | 1 | [Operators](../FBLOverLattice/Operators.lean#L268) | Proved |
-| `induced_surjective_iff_boundary_injective` | 1 | [Operators](../FBLOverLattice/Operators.lean#L275) | Proved |
-| `phi_lattice` | 1 | [Operators](../FBLOverLattice/Operators.lean#L332) | Proved |
-| `abs_phi_le_norm` | 1 | [Operators](../FBLOverLattice/Operators.lean#L342) | Proved |
-| `phi_homogeneous` | 1 | [Operators](../FBLOverLattice/Operators.lean#L355) | Proved |
-| `repr_eq_comp_phi` | 1 | [Operators](../FBLOverLattice/Operators.lean#L361) | Proved |
-| `continuous_phi` | 1 | [Operators](../FBLOverLattice/Operators.lean#L373) | Proved |
-| `phi_injective_of_denseRange` | 1 | [Operators](../FBLOverLattice/Operators.lean#L377) | Proved |
-| `equiv_operator_norm_le_one` | 1 | [Operators](../FBLOverLattice/Operators.lean#L391) | Proved |
-| `phiOfEquiv_bijective` | 1 | [Operators](../FBLOverLattice/Operators.lean#L413) | Proved |
-| `phiOfEquiv_inverse` | 1 | [Operators](../FBLOverLattice/Operators.lean#L419) | Proved |
-| `phi_finite_sum_bound` | 1 | [Operators](../FBLOverLattice/Operators.lean#L425) | Proved |
-| `oppositeDual`<br>Fields: `toFun` membership, `invFun` membership, `left_inv`, `right_inv` | 4 | [Opposite](../FBLOverLattice/Opposite.lean#L10) | Proved |
-| `oppositeDual_apply` | 1 | [Opposite](../FBLOverLattice/Opposite.lean#L23) | Proved |
-| `exists_opposite_isometry` | 1 | [Opposite](../FBLOverLattice/Opposite.lean#L75) | Proved |
-| `isometry_of_orderIso` | 1 | [Operators](../FBLOverLattice/Operators.lean#L450) | Proved |
+| `dualMap`<br>Fields: dual lattice laws and bound | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L37) | Proved |
+| `induced_isVecLatHom` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L48) | Proved |
+| `induced_delta` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L57) | Proved |
+| `norm_induced_le_one` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L61) | Proved |
+| `induced_repr` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L66) | Proved |
+| `induced_comp` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L79) | Proved |
+| `induced_id` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L88) | Proved |
+| `induced_surjective` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L96) | Proved |
+| `injective_of_induced_injective` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L140) | Proved |
+| `intervalSublattice`<br>Fields: `supClosed'`, `infClosed'` | 2 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L151) | Proved |
+| `intervalNonempty` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L157) | Proved |
+| `intervalRetraction`<br>Fields: `toFun` membership, `map_sup'`, `map_inf'` | 3 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L169) | Proved |
+| `interval_retract` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L182) | Proved |
+| `interval_induced_isometry` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L193) | Proved |
+| `induced_surjective_iff_image` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L234) | Proved |
+| `imageBoundaryMap`<br>Fields: boundary membership proof | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L262) | Proved |
+| `induced_surjective_iff_boundary_injective` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L271) | Proved |
+| `phi_lattice` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L329) | Proved |
+| `abs_phi_le_norm` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L339) | Proved |
+| `phi_homogeneous` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L352) | Proved |
+| `repr_eq_comp_phi` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L359) | Proved |
+| `continuous_phi` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L372) | Proved |
+| `phi_injective_of_denseRange` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L376) | Proved |
+| `equiv_operator_norm_le_one` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L390) | Proved |
+| `phiOfEquiv_bijective` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L415) | Proved |
+| `phiOfEquiv_inverse` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L422) | Proved |
+| `phi_finite_sum_bound` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L429) | Proved |
+| `oppositeDual`<br>Fields: `toFun` membership, `invFun` membership, `left_inv`, `right_inv` | 4 | [Operators.Opposite](../FBLOverLattice/Operators/Opposite.lean#L11) | Proved |
+| `oppositeDual_apply` | 1 | [Operators.Opposite](../FBLOverLattice/Operators/Opposite.lean#L25) | Proved |
+| `exists_opposite_isometry` | 1 | [Operators.Opposite](../FBLOverLattice/Operators/Opposite.lean#L90) | Proved |
+| `isometry_of_orderIso` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L454) | Proved |
 
 ## Originally `Examples.lean`
 
 | Declaration | Original holes | Current module | Status |
 | --- | ---: | --- | --- |
-| `restrictTo`<br>Fields: subtype membership proof | 1 | [Examples](../FBLOverLattice/Examples.lean#L70) | Proved |
-| `restrictTo_lattice` | 1 | [Examples](../FBLOverLattice/Examples.lean#L79) | Proved |
-| `powerset_restriction_isometry` | 1 | [Examples](../FBLOverLattice/Examples.lean#L104) | Proved |
-| `powerset_repr_outside` | 1 | [Examples](../FBLOverLattice/Examples.lean#L92) | Proved |
-| `powerset_coordinate_dichotomy` | 1 | [Examples](../FBLOverLattice/Examples.lean#L117) | Proved |
-| `powerset_singleton_interval_separable` | 1 | [Examples](../FBLOverLattice/Examples.lean#L141) | Proved |
-| `powerset_singleton_interval_density` | 1 | [Examples](../FBLOverLattice/Examples.lean#L187) | Proved |
-| `powerset_interval_cardinality` | 1 | [Examples](../FBLOverLattice/Examples.lean#L196) | Proved |
-| `powerset_infinite_interval_density` | 1 | [Examples](../FBLOverLattice/Examples.lean#L205) | Proved |
-| `adjoinedCharacter`<br>Fields: dual lattice laws and bound | 1 | [Examples](../FBLOverLattice/Examples.lean#L222) | Proved |
-| `adjoined_endpoints_lt` | 1 | [Examples](../FBLOverLattice/Examples.lean#L243) | Proved |
-| `adjoined_interval_cardinality` | 1 | [Examples](../FBLOverLattice/Examples.lean#L247) | Proved |
-| `adjoinedIntervalElement_mem` | 1 | [Examples](../FBLOverLattice/Examples.lean#L267) | Proved |
-| `adjoinedIntervalElement_values` | 1 | [Examples](../FBLOverLattice/Examples.lean#L272) | Proved |
-| `adjoinedIntervalElement_separated` | 1 | [Examples](../FBLOverLattice/Examples.lean#L279) | Proved |
-| `adjoined_interval_density` | 1 | [Examples](../FBLOverLattice/Examples.lean#L288) | Proved |
-| `diamondChain`<br>Fields: `supClosed'`, `infClosed'` | 2 | [Examples](../FBLOverLattice/Examples.lean#L300) | Proved |
-| `diamondInclusion_not_surjective` | 1 | [Examples](../FBLOverLattice/Examples.lean#L318) | Proved |
-| `diamond_dualMap_injective` | 1 | [Examples](../FBLOverLattice/Examples.lean#L345) | Proved |
-| `diamond_induced_surjective` | 1 | [Examples](../FBLOverLattice/Examples.lean#L364) | Proved |
-| `diamond_injective_induced_not_injective` | 1 | [Examples](../FBLOverLattice/Examples.lean#L406) | Proved |
-| `fivePoint_cardinality` | 1 | [Examples](../FBLOverLattice/Examples.lean#L438) | Proved |
-| `fivePoint_not_selfDual` | 1 | [Examples](../FBLOverLattice/Examples.lean#L446) | Proved |
-| `fivePoint_free_isometric_opposite` | 1 | [Examples](../FBLOverLattice/Examples.lean#L490) | Proved |
+| `restrictTo`<br>Fields: subtype membership proof | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L76) | Proved |
+| `restrictTo_lattice` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L85) | Proved |
+| `powerset_restriction_isometry` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L110) | Proved |
+| `powerset_repr_outside` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L98) | Proved |
+| `powerset_coordinate_dichotomy` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L123) | Proved |
+| `powerset_singleton_interval_separable` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L149) | Proved |
+| `powerset_singleton_interval_density` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L195) | Proved |
+| `powerset_interval_cardinality` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L204) | Proved |
+| `powerset_infinite_interval_density` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L213) | Proved |
+| `adjoinedCharacter`<br>Fields: dual lattice laws and bound | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L230) | Proved |
+| `adjoined_endpoints_lt` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L251) | Proved |
+| `adjoined_interval_cardinality` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L255) | Proved |
+| `adjoinedIntervalElement_mem` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L275) | Proved |
+| `adjoinedIntervalElement_values` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L282) | Proved |
+| `adjoinedIntervalElement_separated` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L289) | Proved |
+| `adjoined_interval_density` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L298) | Proved |
+| `diamondChain`<br>Fields: `supClosed'`, `infClosed'` | 2 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L310) | Proved |
+| `diamondInclusion_not_surjective` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L329) | Proved |
+| `diamond_dualMap_injective` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L360) | Proved |
+| `diamond_induced_surjective` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L379) | Proved |
+| `diamond_injective_induced_not_injective` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L427) | Proved |
+| `fivePoint_cardinality` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L459) | Proved |
+| `fivePoint_not_selfDual` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L467) | Proved |
+| `fivePoint_free_isometric_opposite` | 1 | [Examples.Paper](../FBLOverLattice/Examples/Paper.lean#L511) | Proved |
 
 ## Originally `Auxiliary.lean`
 
 | Declaration | Original holes | Current module | Status |
 | --- | ---: | --- | --- |
-| `exists_unique_set_lift` | 1 | [Auxiliary](../FBLOverLattice/Auxiliary.lean#L15) | Proved |
-| `isFree_delta` | 1 | [Auxiliary](../FBLOverLattice/Auxiliary.lean#L23) | Proved |
-| `quotientMap_surjective` | 1 | [Auxiliary](../FBLOverLattice/Auxiliary.lean#L28) | Proved |
-| `isometry_to_canonical_image` | 1 | [Auxiliary](../FBLOverLattice/Auxiliary.lean#L33) | Proved |
-| `distributive_of_delta_injective` | 1 | [Auxiliary](../FBLOverLattice/Auxiliary.lean#L39) | Proved |
-| `paperStrongNakano_iff_strongUnit_AM` | 1 | [Nakano](../FBLOverLattice/Nakano.lean#L42) | Proved |
-| `strongUnit_uniform_generator_bound` | 1 | [Auxiliary](../FBLOverLattice/Auxiliary.lean#L48) | Proved |
-| `density_FreeSet` | 1 | [Auxiliary](../FBLOverLattice/Auxiliary.lean#L56) | Proved |
-| `intervalProjection_idempotent` | 1 | [Auxiliary](../FBLOverLattice/Auxiliary.lean#L67) | Proved |
-| `intervalProjection_fixes` | 1 | [Auxiliary](../FBLOverLattice/Auxiliary.lean#L73) | Proved |
-| `chainCutDual`<br>Fields: dual lattice laws and bound | 1 | [ChainOrderDensity](../FBLOverLattice/ChainOrderDensity.lean#L14) | Proved |
-| `chainDualCombination`<br>Fields: dual lattice laws and bound | 1 | [ChainOrderDensity](../FBLOverLattice/ChainOrderDensity.lean#L27) | Proved |
-| `obstruction_series_summable` | 1 | [ChainOrderDensity](../FBLOverLattice/ChainOrderDensity.lean#L52) | Proved |
-| `orderDensityObstruction_properties` | 1 | [ChainOrderDensity](../FBLOverLattice/ChainOrderDensity.lean#L83) | Proved |
-| `affineToConstant`<br>Fields: dual lattice laws and bound | 1 | [DualPaths](../FBLOverLattice/DualPaths.lean#L11) | Proved |
-| `coordinate_zero_empty_interior` | 1 | [DualPaths](../FBLOverLattice/DualPaths.lean#L110) | Proved |
-| `quasiInteriorPoint_repr_pos` | 1 | [Auxiliary](../FBLOverLattice/Auxiliary.lean#L79) | Proved |
+| `exists_unique_set_lift` | 1 | [Results.Auxiliary](../FBLOverLattice/Results/Auxiliary.lean#L15) | Proved |
+| `isFree_delta` | 1 | [Results.Auxiliary](../FBLOverLattice/Results/Auxiliary.lean#L23) | Proved |
+| `quotientMap_surjective` | 1 | [Results.Auxiliary](../FBLOverLattice/Results/Auxiliary.lean#L28) | Proved |
+| `isometry_to_canonical_image` | 1 | [Results.Auxiliary](../FBLOverLattice/Results/Auxiliary.lean#L33) | Proved |
+| `distributive_of_delta_injective` | 1 | [Results.Auxiliary](../FBLOverLattice/Results/Auxiliary.lean#L39) | Proved |
+| `paperStrongNakano_iff_strongUnit_AM` | 1 | [Order.Nakano](../FBLOverLattice/Order/Nakano.lean#L43) | Proved |
+| `strongUnit_uniform_generator_bound` | 1 | [Results.Auxiliary](../FBLOverLattice/Results/Auxiliary.lean#L49) | Proved |
+| `density_FreeSet` | 1 | [Results.Auxiliary](../FBLOverLattice/Results/Auxiliary.lean#L58) | Proved |
+| `intervalProjection_idempotent` | 1 | [Results.Auxiliary](../FBLOverLattice/Results/Auxiliary.lean#L70) | Proved |
+| `intervalProjection_fixes` | 1 | [Results.Auxiliary](../FBLOverLattice/Results/Auxiliary.lean#L77) | Proved |
+| `chainCutDual`<br>Fields: dual lattice laws and bound | 1 | [Density.Chains](../FBLOverLattice/Density/Chains.lean#L15) | Proved |
+| `chainDualCombination`<br>Fields: dual lattice laws and bound | 1 | [Density.Chains](../FBLOverLattice/Density/Chains.lean#L29) | Proved |
+| `obstruction_series_summable` | 1 | [Density.Chains](../FBLOverLattice/Density/Chains.lean#L55) | Proved |
+| `orderDensityObstruction_properties` | 1 | [Density.Chains](../FBLOverLattice/Density/Chains.lean#L91) | Proved |
+| `affineToConstant`<br>Fields: dual lattice laws and bound | 1 | [Order.DualPaths](../FBLOverLattice/Order/DualPaths.lean#L12) | Proved |
+| `coordinate_zero_empty_interior` | 1 | [Order.DualPaths](../FBLOverLattice/Order/DualPaths.lean#L114) | Proved |
+| `quasiInteriorPoint_repr_pos` | 1 | [Results.Auxiliary](../FBLOverLattice/Results/Auxiliary.lean#L84) | Proved |
 
 ## Corrected representation dependencies
 

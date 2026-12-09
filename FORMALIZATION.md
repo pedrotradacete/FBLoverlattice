@@ -14,45 +14,107 @@ dependencies**. Of the original 154 obligations, **152 are proved with their
 original statements**. The two remaining exact representation claims were
 explicitly replaced, as authorized by the user, and both corrected statements
 are now proved. This is not a proof of the removed general norm identity.
-The current library has 439 explicit declarations, including 301 theorems.
+The current library has 442 explicit declarations, including 301 theorems
+and three local instances previously omitted by the source inventory.
 Corollary 3.3 uses the author's clarified strong Nakano property: a uniform
 constant controls the norm of an upper bound for each directed positive family.
+
+## Module layout
+
+The 43 mathematical modules are grouped by topic under `FBLOverLattice/`.
+`import FBLOverLattice` loads the complete library. For a focused import, use
+the topic-qualified module name, for example
+`import FBLOverLattice.Representation.NormEquivalence` or
+`import FBLOverLattice.Order.Nakano`.
+
+| Folder | Modules | Contents |
+| --- | ---: | --- |
+| [Construction](FBLOverLattice/Construction) | 3 | Ell-one extension, quotient construction and universal property, finite expressions |
+| [Lattice](FBLOverLattice/Lattice) | 3 | Scalar separation, finite-target extensions, powerset retractions |
+| [Representation](FBLOverLattice/Representation) | 7 | Character space, norm equivalence and continuity, function and boundary models, canonical range |
+| [Norms](FBLOverLattice/Norms) | 11 | Scalar norm detection, exact norms for finite lattices and chains, finite retractions and canonical reduction; the five cube modules are in `Norms/Cube/` |
+| [Order](FBLOverLattice/Order) | 7 | Principal ideals, strong units, Nakano property, quasi-interior points, bands and dual paths |
+| [Density](FBLOverLattice/Density) | 6 | Density character, order density, bounded supports and lattice approximation |
+| [Operators](FBLOverLattice/Operators) | 3 | Induced and general operators, opposite lattices and canonical-image projections |
+| [Examples](FBLOverLattice/Examples) | 1 | Powerset, adjoined-bottom, diamond and five-point examples |
+| [Results](FBLOverLattice/Results) | 2 | Collected statements of Sections 3–6 and further assertions used by the paper |
+
+The reorganization changes module paths and imports only; declaration namespaces,
+statements, proofs and doc-comments are preserved. The root import reaches every
+module, and all project imports resolve to source files with no dependency cycles.
+Both source audits search the folders recursively. The obligation inventory uses
+relative paths so modules such as `Construction/Basic.lean` and
+`Operators/Basic.lean` remain distinguishable.
+
+## Documentation and BanLat reuse
+
+All **442 explicit declarations** have explanatory `/-- ... -/` doc-comments,
+including private helpers and anonymous/local instances. This pass added 197
+missing comments and expanded comments that previously only cited a numbered
+result. Lean's elaborated environment also contains 442 attached project
+docstrings. `python3 scripts/audit_docstrings.py` checks source coverage and
+fails on missing or empty declaration comments. Compiler-generated declarations
+and local proof terms are not separate documentation targets.
+
+A subsequent reference pass added or refined paper-number citations in 99
+comments across 20 modules, including the supporting implementations of the
+numbered results. Proof steps, consequences and separate implications are
+identified explicitly. This pass changes comments only; all Lean code is
+unchanged from the organized source tree.
+
+The review used the pinned BanLat revision recorded below. The following
+simplifications preserve every declaration's name, statement and assumptions:
+
+| Module | Simplification |
+| --- | --- |
+| `Order/PrincipalIdeal.lean` | Replace the direct Cauchy-sequence proof by BanLat's `isUniformlyCompleteVectorLattice_of_banachLattice` and `complete_principal`. The zero ideal is handled separately; an isometry between the gauges of `e` and `abs e` covers arbitrary generators. |
+| `Norms/LatticeExpressions.lean` | Use BanLat's `VectorSublattice.subtype` for the principal-ideal inclusion. Use Mathlib's `norm_sup_le_add`, available through BanLat's normed-lattice instances, for the endpoint norm bound. |
+| `Representation/CanonicalRange.lean`, `Operators/Basic.lean` | Use BanLat's `VecLatHom.ofIsVecLatHom`, `comp` and `isVecLatHom` instead of reconstructing the composition laws. |
+| `Operators/Basic.lean` | Replace a second dense-equality-locus argument by the existing `hom_ext`, whose free-set proof uses BanLat's universal property. |
+
+`PrincipalGauge` remains a separate type so its gauge topology is distinguished
+from the ambient subtype topology. The lattice-specific quotient, bounded
+character space, admissible-family norm and comparison proofs remain necessary:
+BanLat's free object over a normed vector space does not directly replace these
+constructions. In particular, no general exact norm identity is reintroduced.
+All declaration headers were compared with the preceding commit and are unchanged;
+dependency pins and mathematical definitions are unchanged as well.
 
 ## Phase II proof register
 
 | Group | Status | Main dependencies and next action |
 | --- | --- | --- |
-| `Basic.lean`, `EllOne.lean` | Complete and axiom-audited | Bounded ℓ¹ extension, BanLat FBL universal property, closed ideal quotient; principal results use only `propext`, `Classical.choice`, `Quot.sound` |
-| `LatticeSeparation.lean` | Checked, no source holes | Mathlib `DistribLattice.prime_ideal_of_disjoint_filter_ideal`; produces `[0,1]`-valued separating lattice homomorphisms |
-| `DenseSublattice.lean` | Checked, no source holes | Uniform approximation by a dense sublattice, subtraction of constants, positive part; proves both versions of Lemma 4.7 |
-| `OrderUnitNorm.lean` | Checked, no source holes | BanLat principal gauge norm and automatic continuity of positive operators; proves uniform norm domination by a strong unit |
-| `StoneWeierstrassTarget.lean` | Checked, no source holes | Mathlib finite-cover lattice approximation argument specialized to one target |
-| `Representation.lean` | Complete for the corrected statement | `norm_equiv_freeNorm` proves `freeNorm (repr f) ≤ ‖f‖ ≤ 2 * freeNorm (repr f)` from the independent uniform-norm estimate and single-character admissibility |
-| `FunctionalModel.lean` | Complete for the corrected statement | `exists_functionModel_isomorphism` gives the canonical `VecLatEquiv`, contractive forward and bounded by two in reverse; closed range follows from the lower norm bound |
-| `Operators.lean`, `Opposite.lean` | Complete and axiom-audited | Induced quotient maps, clamping, opposite isometry, Phi identities, boundary criterion via Tietze extension |
-| `Structure.lean` | Complete and axiom-audited | All numbered structural statements proved, including the clarified Corollary 3.3 |
-| `Examples.lean` | Complete and axiom-audited | Restriction norm comparison, singleton-interval separability, cardinal bounds, explicit diamond kernel and five-point order obstruction |
-| `Auxiliary.lean` | Complete | Canonical-image isometry, interval projection assertions and all supporting statements proved or moved upstream |
-| `FiniteExactNorm.lean` | Complete and axiom-audited | Exact norm identity for finite lattices, via finite-cube radial extensions, cutoffs and weighted admissible-family estimates |
-| `FiniteRetractionNorm.lean`, `ChainExactNorm.lean`, `PowersetRetractions.lean` | Complete and axiom-audited | Exact norm for lattices with finite retractions, including all chains and powersets; Example 4.4 no longer depends on the general norm identity |
-| `CanonicalNormReduction.lean` | Complete and axiom-audited | Preserves the exact admissible-family norm under the canonical distributive image; reduces arbitrary lattices to distributive ones |
-| `FiniteLatticeExtension.lean` | Complete | Compactness and finite-sublattice obstruction for a fixed finite target; this does not give the stronger uniform extension assertion in the cited source |
+| `Construction/Basic.lean`, `Construction/EllOne.lean` | Complete and axiom-audited | Bounded ℓ¹ extension, BanLat FBL universal property, closed ideal quotient; principal results use only `propext`, `Classical.choice`, `Quot.sound` |
+| `Lattice/Separation.lean` | Checked, no source holes | Mathlib `DistribLattice.prime_ideal_of_disjoint_filter_ideal`; produces `[0,1]`-valued separating lattice homomorphisms |
+| `Density/DenseSublattice.lean` | Checked, no source holes | Uniform approximation by a dense sublattice, subtraction of constants, positive part; proves both versions of Lemma 4.7 |
+| `Order/OrderUnitNorm.lean` | Checked, no source holes | BanLat principal gauge norm and automatic continuity of positive operators; proves uniform norm domination by a strong unit |
+| `Density/StoneWeierstrass.lean` | Checked, no source holes | Mathlib finite-cover lattice approximation argument specialized to one target |
+| `Representation/NormEquivalence.lean` | Complete for the corrected statement | `norm_equiv_freeNorm` proves `freeNorm (repr f) ≤ ‖f‖ ≤ 2 * freeNorm (repr f)` from the independent uniform-norm estimate and single-character admissibility |
+| `Representation/FunctionModel.lean` | Complete for the corrected statement | `exists_functionModel_isomorphism` gives the canonical `VecLatEquiv`, contractive forward and bounded by two in reverse; closed range follows from the lower norm bound |
+| `Operators/Basic.lean`, `Operators/Opposite.lean` | Complete and axiom-audited | Induced quotient maps, clamping, opposite isometry, Phi identities, boundary criterion via Tietze extension |
+| `Results/Structure.lean` | Complete and axiom-audited | All numbered structural statements proved, including the clarified Corollary 3.3 |
+| `Examples/Paper.lean` | Complete and axiom-audited | Restriction norm comparison, singleton-interval separability, cardinal bounds, explicit diamond kernel and five-point order obstruction |
+| `Results/Auxiliary.lean` | Complete | Canonical-image isometry, interval projection assertions and all supporting statements proved or moved upstream |
+| `Norms/Finite.lean` | Complete and axiom-audited | Exact norm identity for finite lattices, via finite-cube radial extensions, cutoffs and weighted admissible-family estimates |
+| `Norms/FiniteRetractions.lean`, `Norms/Chains.lean`, `Lattice/PowersetRetractions.lean` | Complete and axiom-audited | Exact norm for lattices with finite retractions, including all chains and powersets; Example 4.4 no longer depends on the general norm identity |
+| `Norms/CanonicalReduction.lean` | Complete and axiom-audited | Preserves the exact admissible-family norm under the canonical distributive image; reduces arbitrary lattices to distributive ones |
+| `Lattice/FiniteExtension.lean` | Complete | Compactness and finite-sublattice obstruction for a fixed finite target; this does not give the stronger uniform extension assertion in the cited source |
 | Supporting modules | Checked | Density via rational lattice expressions; principal gauge completeness and norming characters; endpoint representation; chain obstruction; connected cozero sets and projection bands; Dini approximation and quasi-interior points |
 
 Apart from the two authorized representation corrections detailed below, the
 public mathematical statements and concrete constructions are preserved.
-The two Lemma 4.7 declarations moved from `Structure.lean` to the imported
-`DenseSublattice.lean` without changing their statements. `PrincipalGauge` is a
+The two Lemma 4.7 declarations moved from `Results/Structure.lean` to the imported
+`Density/DenseSublattice.lean` without changing their statements. `PrincipalGauge` is a
 type synonym that keeps the principal ideal's gauge topology separate from its
 inherited subtype topology; it changes no mathematical data.
-The Nakano definition and AM-space lemma moved to `Nakano.lean`, affine dual
-paths to `DualPaths.lean`, chain constructions to `ChainOrderDensity.lean`, and
-opposite-lattice constructions to `Opposite.lean` to keep dependencies acyclic.
+The Nakano definition and AM-space lemma moved to `Order/Nakano.lean`, affine dual
+paths to `Order/DualPaths.lean`, chain constructions to `Density/Chains.lean`, and
+opposite-lattice constructions to `Operators/Opposite.lean` to keep dependencies acyclic.
 Their names, types and mathematical data are preserved.
 
 The original representation definitions and independent proofs live in
-`RepresentationCore.lean`; `Representation.lean` now imports `NormContinuity`
-and proves the general norm equivalence. `CanonicalImageCore.lean` makes the
+`Representation/Core.lean`; `Representation/NormEquivalence.lean` now imports `Representation.NormContinuity`
+and proves the general norm equivalence. `Representation/CanonicalRange.lean` makes the
 canonical distributive image available independently of the comparison theorem.
 The earlier Phase II audit compared all 115 original theorem headers against
 the starting snapshot. This revision changes exactly two of those claims:
@@ -117,7 +179,8 @@ questions remain open and are recorded below.
 
 All local mathematical declarations use the namespace `FBLOverLattice`.
 
-The following table records the **Phase I baseline**.
+The following table records the **Phase I baseline**, including the original
+module paths. These historical paths predate the topic folders described above.
 
 | File | Purpose | Explicit declarations | Theorems | Proof fields | All placeholders |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -133,7 +196,8 @@ The following table records the **Phase I baseline**.
 `lean-toolchain` and `lake-manifest.json` make the build reproducible.
 `scripts/AuditPhase1.lean` checks the elaborated placeholder types;
 `scripts/inventory_phase1.py` audits and regenerates the complete source register
-at the end of this report.
+at the end of this report. `scripts/audit_docstrings.py` checks documentation
+coverage, including private declarations and local instances.
 
 No Lean project or Git repository existed at the start. The original paper and
 both phase instruction files were preserved. Upstream dependency sources were
@@ -169,41 +233,48 @@ axioms, including Corollary 3.3. The additional representation claims now use
 the proved norm equivalence and bounded function-model isomorphism. Imported
 definitions retain their proofs.
 
+Doc-comments use the numbering in the local `paper.tex`. A direct correspondence
+names the numbered statement and, where applicable, its part or direction.
+Supporting constructions and intermediate assertions identify the proof in which
+they occur. Unnumbered background results retain section references; numbers from
+cited papers are explicitly attributed to those papers. The two numbered equations
+are (1), `eq:FBL-L-norm`, and (2), `eq:phi_T`.
+
 | Paper item and source line | Lean declarations / imported API | Module | Status |
 | --- | --- | --- | --- |
 | Definition 2.1, 137 | Mathlib `Lattice` | Imported | Existing definition |
 | Definition 2.2, 150 | Mathlib `DistribLattice` | Imported | Existing definition |
 | Definition 2.3, 163 | Mathlib `LatticeHom` | Imported | Existing definition |
-| Definition 2.4, 185 | `FBL`, `delta`, `IsFree`, `exists_unique_lift`, `isFree_delta`, `unique_free` | Basic, Auxiliary | Defined and proved, including uniqueness and exact extension norm |
-| Lemma 3.1, 259 | `strong_separation` | Structure | Proved; the upper bound is part of membership in `Dual` |
-| Theorem 3.2, 279 | `strongUnit_iff_endpoints` | Structure | Proved |
-| Corollary 3.3, 323 | `PaperStrongNakano`, `strongNakano_iff_endpoints` | Structure | Proved using the author's uniform-constant upper-bound interpretation |
-| Theorem 4.1, 339 | `density_FBL` | Structure | Proved |
-| Remark 4.2, 381 | `separable_iff_countable` | Structure | Proved |
-| Proposition 4.3, 392 | `interval_density_bounds` | Structure | Both bounds proved |
-| Example 4.4, 427 | `powersetOpen`, `RestrictedContinuous`, `restrictTo`, `powerset_singleton_interval_separable`, restriction and coordinate lemmas | Examples | Concrete definitions and proved assertions |
-| Remark 4.5, 514 | `powerset_singleton_interval_density`, `powerset_interval_cardinality`, `powerset_infinite_interval_density` | Examples | Both density regimes proved |
-| Remark 4.6, 527 | `AdjoinedPowerset`, `oldBottom`, `adjoinedCharacter`, `adjoinedIntervalElement`, `adjoined_interval_cardinality`, `adjoined_interval_density`, separation lemmas | Examples | Concrete family for every infinite generating type |
-| Lemma 4.7, 596 | `orderDense_of_dense_constants`, `isLUB_of_dense_constants` | Structure | Both order-density and exact supremum formulations |
-| Corollary 4.8, 606 | `orderDense_FVL_of_endpoints` | Structure | Proved |
-| Theorem 4.9, 620 | `CountablyOrderBounded`, `orderDense_FVL_of_countablyOrderBounded`, `countablyOrderBounded_of_orderDense_FVL` | Structure | Both directions with their respective hypotheses |
-| Lemma 5.1, 724 | `exists_nonconstant_dual_iff` | Structure | Proved |
-| Lemma 5.2, 742 | `punctured_dual_pathConnected` | Structure | Proved |
-| Definition 5.3, 756 | `cozero`, `familyCozero` | Structure | Defined |
-| Theorem 5.4, 767 | `projectionBand_trivial` | Structure | Proved using BanLat's `ProjectionBand` |
-| Corollary 5.5, 794 | `not_dedekindSigmaComplete`, `not_orderContinuousNorm`, `no_atoms` | Structure | All three conclusions proved |
-| Corollary 5.6, 812 | `abs_delta_weakOrderUnit` | Structure | Proved without an extra nontriviality assumption |
-| Theorem 6.1, 842 | `Separating`, `quasiInteriorPoint_iff` | Structure | Proved |
-| Theorem 7.1, 932 | `dualMap`, `induced`, `induced_repr` | Operators | Maps defined and composition formula proved |
-| Remark 7.2, 963 | `injective_of_induced_injective`, `diamond_injective_induced_not_injective` | Operators, Examples | Implication and a concrete converse counterexample |
-| Theorem 7.3, 968 | `induced_surjective` | Operators | Proved |
-| Remark 7.4, 1010 | `imageSublattice`, `imageInclusion`, `imageBoundaryMap`, `induced_surjective_iff_image`, `induced_surjective_iff_boundary_injective` | Operators | Both equivalences proved with endpoint membership explicit |
-| Remark 7.5, 1020 | `Diamond`, `diamondChain`, `diamondInclusion`, `diamondInclusion_not_surjective`, `diamond_dualMap_injective`, `diamond_induced_surjective` | Examples | Concrete four-point and three-point lattices |
-| Proposition 7.6, 1064 | `phi`, `phi_lattice`, `abs_phi_le_norm`, `phiDual`, `phi_homogeneous`, `repr_eq_comp_phi` | Operators | All four parts |
-| Proposition 7.7, 1149 | `continuous_phi`, `phi_injective_of_denseRange`, `phiOfEquiv_bijective`, `phiOfEquiv_inverse`, `phi_finite_sum_bound` | Operators | All four parts; bijection has the bounded dual codomain |
-| Lemma 8.1, 1245 | `oppositeDual`, `oppositeDual_apply` | Operators | Actual bijection by negation, with formula proved |
-| Proposition 8.2, 1286 | `exists_opposite_isometry`, `oppositeIsometry` | Operators | Existence with composition formula; chosen canonical map |
-| Remark 8.3, 1304 | `FivePoint`, `fivePoint_cardinality`, `fivePoint_not_selfDual`, `fivePoint_free_isometric_opposite` | Examples | Concrete five-point counterexample |
+| Definition 2.4, 185 | `FBL`, `delta`, `IsFree`, `exists_unique_lift`, `isFree_delta`, `unique_free` | [Construction.Basic](FBLOverLattice/Construction/Basic.lean), [Results.Auxiliary](FBLOverLattice/Results/Auxiliary.lean) | Defined and proved, including uniqueness and exact extension norm |
+| Lemma 3.1, 259 | `strong_separation` | [Results.Structure](FBLOverLattice/Results/Structure.lean) | Proved; the upper bound is part of membership in `Dual` |
+| Theorem 3.2, 279 | `strongUnit_iff_endpoints` | [Results.Structure](FBLOverLattice/Results/Structure.lean) | Proved |
+| Corollary 3.3, 323 | `PaperStrongNakano`, `strongNakano_iff_endpoints` | [Order.Nakano](FBLOverLattice/Order/Nakano.lean), [Results.Structure](FBLOverLattice/Results/Structure.lean) | Proved using the author's uniform-constant upper-bound interpretation |
+| Theorem 4.1, 339 | `density_FBL` | [Results.Structure](FBLOverLattice/Results/Structure.lean) | Proved |
+| Remark 4.2, 381 | `separable_iff_countable` | [Results.Structure](FBLOverLattice/Results/Structure.lean) | Proved |
+| Proposition 4.3, 392 | `interval_density_bounds` | [Results.Structure](FBLOverLattice/Results/Structure.lean) | Both bounds proved |
+| Example 4.4, 427 | `powersetOpen`, `RestrictedContinuous`, `restrictTo`, `powerset_singleton_interval_separable`, restriction and coordinate lemmas | [Examples.Paper](FBLOverLattice/Examples/Paper.lean) | Concrete definitions and proved assertions |
+| Remark 4.5, 514 | `powerset_singleton_interval_density`, `powerset_interval_cardinality`, `powerset_infinite_interval_density` | [Examples.Paper](FBLOverLattice/Examples/Paper.lean) | Both density regimes proved |
+| Remark 4.6, 527 | `AdjoinedPowerset`, `oldBottom`, `adjoinedCharacter`, `adjoinedIntervalElement`, `adjoined_interval_cardinality`, `adjoined_interval_density`, separation lemmas | [Examples.Paper](FBLOverLattice/Examples/Paper.lean) | Concrete family for every infinite generating type |
+| Lemma 4.7, 596 | `orderDense_of_dense_constants`, `isLUB_of_dense_constants` | [Density.DenseSublattice](FBLOverLattice/Density/DenseSublattice.lean) | Both order-density and exact supremum formulations |
+| Corollary 4.8, 606 | `orderDense_FVL_of_endpoints` | [Results.Structure](FBLOverLattice/Results/Structure.lean) | Proved |
+| Theorem 4.9, 620 | `CountablyOrderBounded`, `orderDense_FVL_of_countablyOrderBounded`, `countablyOrderBounded_of_orderDense_FVL` | [Results.Structure](FBLOverLattice/Results/Structure.lean) | Both directions with their respective hypotheses |
+| Lemma 5.1, 724 | `exists_nonconstant_dual_iff` | [Order.DualPaths](FBLOverLattice/Order/DualPaths.lean) | Proved |
+| Lemma 5.2, 742 | `punctured_dual_pathConnected` | [Order.DualPaths](FBLOverLattice/Order/DualPaths.lean) | Proved |
+| Definition 5.3, 756 | `cozero`, `familyCozero` | [Results.Structure](FBLOverLattice/Results/Structure.lean) | Defined |
+| Theorem 5.4, 767 | `projectionBand_trivial` | [Results.Structure](FBLOverLattice/Results/Structure.lean) | Proved using BanLat's `ProjectionBand` |
+| Corollary 5.5, 794 | `not_dedekindSigmaComplete`, `not_orderContinuousNorm`, `no_atoms` | [Results.Structure](FBLOverLattice/Results/Structure.lean) | All three conclusions proved |
+| Corollary 5.6, 812 | `abs_delta_weakOrderUnit` | [Results.Structure](FBLOverLattice/Results/Structure.lean) | Proved without an extra nontriviality assumption |
+| Theorem 6.1, 842 | `Separating`, `quasiInteriorPoint_iff` | [Results.Structure](FBLOverLattice/Results/Structure.lean) | Proved |
+| Theorem 7.1, 932 | `dualMap`, `induced`, `induced_repr` | [Operators.Basic](FBLOverLattice/Operators/Basic.lean) | Maps defined and composition formula proved |
+| Remark 7.2, 963 | `injective_of_induced_injective`, `diamond_injective_induced_not_injective` | [Operators.Basic](FBLOverLattice/Operators/Basic.lean), [Examples.Paper](FBLOverLattice/Examples/Paper.lean) | Implication and a concrete converse counterexample |
+| Theorem 7.3, 968 | `induced_surjective` | [Operators.Basic](FBLOverLattice/Operators/Basic.lean) | Proved |
+| Remark 7.4, 1010 | `imageSublattice`, `imageInclusion`, `imageBoundaryMap`, `induced_surjective_iff_image`, `induced_surjective_iff_boundary_injective` | [Operators.Basic](FBLOverLattice/Operators/Basic.lean) | Both equivalences proved with endpoint membership explicit |
+| Remark 7.5, 1020 | `Diamond`, `diamondChain`, `diamondInclusion`, `diamondInclusion_not_surjective`, `diamond_dualMap_injective`, `diamond_induced_surjective` | [Examples.Paper](FBLOverLattice/Examples/Paper.lean) | Concrete four-point and three-point lattices |
+| Proposition 7.6, 1064 | `phi`, `phi_lattice`, `abs_phi_le_norm`, `phiDual`, `phi_homogeneous`, `repr_eq_comp_phi` | [Operators.Basic](FBLOverLattice/Operators/Basic.lean) | All four parts |
+| Proposition 7.7, 1149 | `continuous_phi`, `phi_injective_of_denseRange`, `phiOfEquiv_bijective`, `phiOfEquiv_inverse`, `phi_finite_sum_bound` | [Operators.Basic](FBLOverLattice/Operators/Basic.lean) | All four parts; bijection has the bounded dual codomain |
+| Lemma 8.1, 1245 | `oppositeDual`, `oppositeDual_apply` | [Operators.Opposite](FBLOverLattice/Operators/Opposite.lean) | Actual bijection by negation, with formula proved |
+| Proposition 8.2, 1286 | `exists_opposite_isometry`, `oppositeIsometry` | [Operators.Opposite](FBLOverLattice/Operators/Opposite.lean) | Existence with composition formula; chosen canonical map |
+| Remark 8.3, 1304 | `FivePoint`, `fivePoint_cardinality`, `fivePoint_not_selfDual`, `fivePoint_free_isometric_opposite` | [Examples.Paper](FBLOverLattice/Examples/Paper.lean) | Concrete five-point counterexample |
 
 ## Additional constructions and assertions
 
@@ -214,7 +285,7 @@ definitions retain their proofs.
   its supporting statements, including the nondistributive case.
 - Section 2: `Dual` has the inherited product topology, with a compactness proof
   obligation. `coordinate`, `PositivelyHomogeneous`, `Admissible`, `freeENorm`
-  and `freeNorm` encode equation (2.1), including the possibility of infinity.
+  and `freeNorm` encode equation (1), including the possibility of infinity.
   `evalCLM`, `repr` and `asContinuousFunction` provide functional evaluation.
   The representation's norm, order, continuity, injectivity and homogeneity
   are separate theorem obligations.
@@ -410,6 +481,7 @@ Commands run on the delivered source:
 ```bash
 lake build
 lake env lean scripts/AuditProofs.lean
+python3 scripts/audit_docstrings.py
 python3 scripts/inventory_phase1.py --write-report
 rg -n --hidden --glob '*.lean' --glob '!.lake/**' --glob '!.git/**' --glob '!scripts/Audit*.lean' '\b(sorry|admit)\b|sorryAx' .
 ```
@@ -417,23 +489,31 @@ rg -n --hidden --glob '*.lean' --glob '!.lake/**' --glob '!.git/**' --glob '!scr
 - `lake build`: **passed**, exit 0, 3469 jobs. The root import graph covers
   all 43 library modules and the umbrella module. No proof-placeholder
   warning remains. Existing module-migration and style warnings are unchanged.
+- Module reorganization: **passed**; all 43 moved module bodies match the
+  pre-move snapshot after removing import lines. Every project import resolves
+  to a source file, the graph is acyclic, and all documentation links and
+  declaration line anchors resolve at their new locations.
 - Strict axiom audit: **passed**, exit 0, for **all 761 elaborated project
   declarations**, including private and compiler-generated declarations.
   Both corrected principal results use only `propext`, `Classical.choice`,
   and `Quot.sound`. No project-specific axiom, unfinished transitive proof,
   or synthetic error-recovery term was found.
-- Source inventory: **passed**, exit 0; 439 explicit declarations, including
+- Documentation audit: **passed**, exit 0; **442/442 explicit declarations**
+  have nonempty doc-comments. A separate Lean environment check confirmed 442
+  attached docstrings, and all declaration headers match the preceding commit.
+- Source inventory: **passed**, exit 0; 442 explicit declarations, including
   301 theorems, with **zero source placeholders** and no remaining construction
   proof fields. Source counts include new supporting lemmas and are distinct
-  from the original-obligation counts.
+  from the original-obligation counts. The three local instances in `BasicProofs`
+  are now included; no mathematical declarations were added in this documentation pass.
 - Placeholder search: **passed**, exit 1 with no matches. The audit scripts are excluded only
   because they contain the names of forbidden axioms as detection code;
   all mathematical Lean sources, including untracked modules, are included.
 - The detailed register reconciles the 136 original declarations: 134 retain
   their statements and proofs, and two have authorized, fully proved
   replacements. The original unrestricted exact statements are not claimed.
-- No additional repository test or linter command exists. Lean's normal
-  elaboration and lint checks remain enabled. Dependency pins are unchanged.
+- Lean's normal elaboration and lint checks remain enabled, alongside the source
+  documentation audit. Dependency pins are unchanged.
 - `paper.tex`, `AGENTS_Phase1.md`, and `AGENTS_Phase2.md` remain Git-ignored;
   origin remains the requested GitHub repository. No commit or push was made.
 

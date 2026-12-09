@@ -1,6 +1,6 @@
-import FBLOverLattice.Examples
-import FBLOverLattice.Auxiliary
-import FBLOverLattice.FiniteExactNorm
-import FBLOverLattice.CanonicalNormReduction
-import FBLOverLattice.ChainExactNorm
-import FBLOverLattice.FiniteLatticeExtension
+import FBLOverLattice.Examples.Paper
+import FBLOverLattice.Results.Auxiliary
+import FBLOverLattice.Norms.Finite
+import FBLOverLattice.Norms.CanonicalReduction
+import FBLOverLattice.Norms.Chains
+import FBLOverLattice.Lattice.FiniteExtension

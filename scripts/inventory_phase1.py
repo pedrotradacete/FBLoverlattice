@@ -45,7 +45,7 @@ def main():
     args = parser.parse_args()
     rows, files = [], []
     declaration = re.compile(
-        r"^(?:@\[[^\n]*\]\s*)?(?:(?:private|protected|noncomputable)\s+)*"
+        r"^(?:@\[[^\n]*\]\s*)?(?:(?:private|protected|noncomputable|local|scoped)\s+)*"
         r"(def|abbrev|theorem|lemma|instance)\b([^\n]*)", re.M)
     for path in sorted((ROOT / "FBLOverLattice").rglob("*.lean")):
         source = path.read_text()
@@ -77,7 +77,8 @@ def main():
                     fragment = source.splitlines()[hole_line - 1].strip()
                     field = re.match(r"([A-Za-z_][A-Za-z_0-9']*)\s*:=", fragment)
                     locations.append(str(hole_line) + (f" ({field.group(1)})" if field else ""))
-                rows.append((path.name, name, kind, len(holes), ", ".join(locations)))
+                rows.append((str(path.relative_to(ROOT / "FBLOverLattice")),
+                             name, kind, len(holes), ", ".join(locations)))
         assert summary["placeholders"] == len(re.findall(r"\bsorry\b", code)), path
         files.append(summary)
     totals = {key: sum(item[key] for item in files)
