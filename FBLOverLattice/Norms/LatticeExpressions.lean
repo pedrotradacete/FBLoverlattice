@@ -10,8 +10,9 @@ namespace FBLOverLattice
 variable {L X : Type*} [Lattice L] [Nonempty L]
   [NormedAddCommGroup X] [Lattice X] [IsOrderedAddMonoid X] [BanachLattice X]
 
-/-- Every finite expression in a bounded lattice image has a bounded scalar
-lattice evaluation detecting its norm, up to the universal factor two. -/
+/-- Given a lattice homomorphism `T` from a bounded lattice `L` to a Banach lattice `X`, and a finite
+expression `t` in `L`, there exists a lattice homomorphism `φ` from `L` to `[-1, 1]` such that
+`\| t(Tx_1, \ldots, Tx_n) \|_X \leq 2 | t(φ(x_1), \ldots, φ (x_n)) |`. -/
 theorem lattice_expression_norm_detect (T : LatticeHom L X) (hT : ∀ z, ‖T z‖ ≤ 1)
     {n : ℕ} (x : Fin n → L) (t : LLexpr n) :
     ∃ φ : LatticeHom L ℝ, (∀ z, |φ z| ≤ 1) ∧

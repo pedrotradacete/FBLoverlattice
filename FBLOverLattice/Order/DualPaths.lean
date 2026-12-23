@@ -7,8 +7,7 @@ noncomputable section
 universe u
 namespace FBLOverLattice
 
-/-- Path construction in the proof of Lemma 5.2: the affine paths from a homomorphism to a constant
-homomorphism. -/
+/-- The affine path on `Dual L` from a homomorphism to a constant homomorphism. -/
 def affineToConstant {L : Type u} [Lattice L] (φ : Dual L) (c : ℝ) (hc : |c| ≤ 1)
     (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) : Dual L :=
   ⟨fun x => (1 - t) * φ.val x + t * c, by
@@ -29,7 +28,7 @@ def affineToConstant {L : Type u} [Lattice L] (φ : Dual L) (c : ℝ) (hc : |c| 
           (mul_le_mul_of_nonneg_left hc ht.1)
         _ = 1 := by ring⟩
 
-/-- Lemma 5.1: nonconstant homomorphisms exist exactly for nontrivial lattices. -/
+/-- Nonconstant homomorphisms exist exactly for nontrivial lattices. -/
 theorem exists_nonconstant_dual_iff (L : Type u) [DistribLattice L] [Nonempty L] :
     (∃ φ : Dual L, ∃ x y : L, φ.val x ≠ φ.val y) ↔ Nontrivial L := by
   refine ⟨fun ⟨φ, x, y, h⟩ => ⟨⟨x, y, fun heq => h (congrArg φ.val heq)⟩⟩, ?_⟩
@@ -40,8 +39,8 @@ theorem exists_nonconstant_dual_iff (L : Type u) [DistribLattice L] [Nonempty L]
   exact hxy (delta_injective (repr_injective (funext fun φ => by
     simpa only [repr_delta] using hn φ x y)))
 
-/-- Path construction in the proof of Lemma 5.2: affine interpolation with a constant, as a
-continuous path in the dual. -/
+/-- Affine interpolation of `φ : Dual L` with a constant homomorphism, as a
+continuous path in `Dual L`. -/
 def affineConstantPath {L : Type u} [Lattice L] (φ : Dual L)
     (c : ℝ) (hc : |c| ≤ 1) : Path φ (constantDual L c hc) where
   toFun t := affineToConstant φ c hc t.val t.property
@@ -58,8 +57,7 @@ def affineConstantPath {L : Type u} [Lattice L] (φ : Dual L)
     funext x
     simp [affineToConstant, constantDual]
 
-/-- Nonconstant-character step in the proof of Lemma 5.2: a nonconstant dual homomorphism can be
-joined to either nonzero constant. -/
+/-- A nonconstant `φ : Dual L` can be joined to either nonzero constant. -/
 theorem joinedIn_constant_of_nonconstant {L : Type u} [Lattice L]
     (φ : Dual L) (hφ : ∃ x y : L, φ.val x ≠ φ.val y)
     (c : ℝ) (hc : |c| ≤ 1) (hc0 : c ≠ 0) :
@@ -76,7 +74,7 @@ theorem joinedIn_constant_of_nonconstant {L : Type u} [Lattice L]
     exact hc0 (by simpa [ht1] using hx)
   exact hxy (mul_left_cancel₀ ht (by linarith [hx, hy]))
 
-/-- Same-sign path lemma used in the proof of Lemma 5.2: a nonzero coordinate keeps an affine path
+/-- A nonzero coordinate keeps an affine path
 away from zero when the endpoint constant has the same sign. -/
 theorem joinedIn_constant_of_same_sign {L : Type u} [Lattice L]
     (φ : Dual L) (x : L) (c : ℝ) (hc : |c| ≤ 1) (hs : 0 < φ.val x * c) :
@@ -91,7 +89,7 @@ theorem joinedIn_constant_of_same_sign {L : Type u} [Lattice L]
     mul_pos (sub_pos.mpr (lt_of_le_of_ne t.property.2 ht)) hs
   nlinarith [mul_nonneg t.property.1 (sq_nonneg c), congrArg (fun a : ℝ => a * c) hx]
 
-/-- Lemma 5.2: the punctured dual is path connected. -/
+/-- The set of non-zero elements of`Dual L` is path connected. -/
 theorem punctured_dual_pathConnected (L : Type u) [DistribLattice L] [Nontrivial L] :
     IsPathConnected ({φ : Dual L | φ ≠ zeroDual L}) := by
   obtain ⟨u, hu⟩ := (exists_nonconstant_dual_iff L).mpr inferInstance
@@ -109,8 +107,7 @@ theorem punctured_dual_pathConnected (L : Type u) [DistribLattice L] [Nontrivial
     · exact (joinedIn_constant_of_nonconstant u hu 1 (by norm_num) (by norm_num)).trans
         (joinedIn_constant_of_same_sign φ x 1 (by norm_num) (by simpa using hx)).symm
 
-/-- Empty-interior assertion in the proof of Corollary 5.6: the zero set of a coordinate has empty
-interior. -/
+/-- The set of `φ : Dual L` such that `φ.val x = 0` for some `x : L` has empty interior. -/
 theorem coordinate_zero_empty_interior {L : Type u} [DistribLattice L] (x : L) :
     interior {φ : Dual L | φ.val x = 0} = ∅ := by
   rw [interior_eq_empty_iff_dense_compl]

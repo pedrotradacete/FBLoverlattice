@@ -10,9 +10,7 @@ open scoped Topology
 open Filter
 namespace FBLOverLattice
 
-/-- Strict positivity step in the forward proof of Theorem 6.1: a quasi-interior point evaluates
-strictly positively at every nonzero character, since its dense principal ideal cannot lie in a
-nonzero evaluation kernel. -/
+/-- A quasi-interior point gives strictly positive values at every nonzero element in `Dual L`. -/
 theorem quasiInterior_repr_strictly_positive {L : Type*} [Lattice L] [Nonempty L]
     (u : FBL L) (hu : QuasiInteriorPoint u) (φ : Dual L) (hφ : φ ≠ zeroDual L) :
     0 < repr u φ := by
@@ -34,8 +32,7 @@ theorem quasiInterior_repr_strictly_positive {L : Type*} [Lattice L] [Nonempty L
   have h := closure_minimal hideal hclosed (hu.2 (delta x))
   exact (repr_delta x φ).symm.trans h
 
-/-- Uniform convergence of represented functions implies convergence in the
-quotient norm, using the reverse norm estimate with constant two. -/
+/-- Uniform convergence of represented functions implies convergence in the quotient free norm. -/
 theorem tendsto_of_asContinuousFunction_tendsto {L : Type*} [Lattice L] [Nonempty L]
     (v : ℕ → FBL L) (f : FBL L)
     (h : Tendsto (fun n => asContinuousFunction (v n)) atTop (𝓝 (asContinuousFunction f))) :
@@ -52,9 +49,8 @@ theorem tendsto_of_asContinuousFunction_tendsto {L : Type*} [Lattice L] [Nonempt
   rw [dist_eq_norm] at hc ⊢
   linarith
 
-/-- Strict positivity criterion used in the converse proof of Theorem 6.1: a nonnegative element
-strictly positive at every nonzero character is quasi-interior: its increasing truncations
-converge uniformly, hence in quotient norm. -/
+/-- A nonnegative element giving strictly positive values at every nonzero `φ : Dual L` is
+quasi-interior. -/
 theorem quasiInterior_of_repr_strictly_positive {L : Type*} [Lattice L] [Nonempty L]
     (u : FBL L) (hu : 0 ≤ u)
     (hp : ∀ φ : Dual L, φ ≠ zeroDual L → 0 < repr u φ) : QuasiInteriorPoint u := by
@@ -87,8 +83,7 @@ private theorem series_coefficient (n : ℕ) :
     (2 : ℝ) ^ (-(n + 1 : ℤ)) = (1 / 2 : ℝ) * (1 / 2 : ℝ) ^ n := by
   simp [zpow_neg, zpow_add₀, zpow_natCast, inv_pow, one_div]
 
-/-- Series convergence in the converse proof of Theorem 6.1: the dyadically weighted series of
-generator moduli converges absolutely, since every canonical generator has norm at most one. -/
+/-- The dyadically weighted series of generator moduli converges absolutely. -/
 theorem summable_generator_series {L : Type*} [Lattice L] (s : ℕ → L) :
     Summable (fun n : ℕ => (2 : ℝ) ^ (-(n + 1 : ℤ)) • |delta (s n)|) := by
   have hc : Summable (fun n : ℕ => (2 : ℝ) ^ (-(n + 1 : ℤ))) := by
@@ -100,9 +95,8 @@ theorem summable_generator_series {L : Type*} [Lattice L] (s : ℕ → L) :
   exact (mul_le_mul_of_nonneg_left (norm_delta_le_one (s n))
     (le_of_lt (zpow_pos (by norm_num) _))).trans_eq (mul_one _)
 
-/-- Quasi-interior point construction in the converse proof of Theorem 6.1: a sequence of lattice
-elements detecting every nonzero character produces a quasi-interior point by summing their
-moduli with positive dyadic weights. -/
+/-- A sequence of lattice elements detecting every nonzero character produces a quasi-interior
+point by summing their moduli with positive dyadic weights. -/
 theorem quasiInterior_generator_series {L : Type*} [Lattice L] [Nonempty L]
     (s : ℕ → L) (h : ∀ φ : Dual L, φ ≠ zeroDual L → ∃ n, φ.val (s n) ≠ 0) :
     QuasiInteriorPoint (∑' n : ℕ, (2 : ℝ) ^ (-(n + 1 : ℤ)) • |delta (s n)|) := by
@@ -116,8 +110,7 @@ theorem quasiInterior_generator_series {L : Type*} [Lattice L] [Nonempty L]
   simp only [repr_smul, repr_abs, repr_delta] at heval
   exact (mul_pos (zpow_pos (by norm_num) _) (abs_pos.mpr hn)).trans_le heval
 
-/-- Theorem 6.1 (`thm:quasi-interior-fbl`): the free lattice has a quasi-interior point exactly when
-a countable subset of its generators detects every nonzero scalar character. -/
+/-- The free lattice has a quasi-interior point exactly when there is a countable subset of its generators detecting every nonzero `φ : Dual L`. -/
 theorem exists_quasiInterior_iff_countable_separating {L : Type*} [Lattice L] [Nonempty L] :
     (∃ u : FBL L, QuasiInteriorPoint u) ↔
       ∃ S : Set L, S.Countable ∧ ∀ φ : Dual L,
@@ -155,9 +148,8 @@ private theorem real_symmetric_truncation (x b : ℝ) (hb : 0 ≤ b) :
   simp only [min_def, max_def]
   split_ifs <;> linarith
 
-/-- Truncation convergence in the converse proof of Theorem 6.1: clipping an element between
-`-n • u` and `n • u` converges to it in norm when the nonnegative element `u` is strictly positive
-at every nonzero character. -/
+/-- Clipping an element between `-n • u` and `n • u` converges to it in norm when the nonnegative
+element `u` is strictly positive at every nonzero `φ : Dual L`. -/
 theorem symmetric_truncation_tendsto {L : Type*} [Lattice L] [Nonempty L]
     (u : FBL L) (hu : 0 ≤ u)
     (hp : ∀ φ : Dual L, φ ≠ zeroDual L → 0 < repr u φ) (f : FBL L) :

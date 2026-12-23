@@ -15,21 +15,21 @@ open scoped BigOperators ENNReal
 universe u
 namespace FBLOverLattice
 
-/-- Section 2: the lattice homomorphisms to `[-1,1]`, as a subtype of the product. -/
+/-- The lattice homomorphisms from the lattice `L` to `[-1,1]`. -/
 def Dual (L : Type u) [Lattice L] :=
   {φ : L → ℝ // (∀ x y, φ (x ⊔ y) = φ x ⊔ φ y) ∧
     (∀ x y, φ (x ⊓ y) = φ x ⊓ φ y) ∧ ∀ x, |φ x| ≤ 1}
 
-/-- The character space has the subspace topology inherited from the product
-`ℝ^L`, so convergence means pointwise convergence on lattice elements. -/
+/-- The lattice homomorphisms from the lattice `L` to `[-1,1]` equipped with the product topology from
+`[-1,1]^L`. -/
 instance {L : Type u} [Lattice L] : TopologicalSpace (Dual L) :=
   inferInstanceAs (TopologicalSpace (Subtype _))
 
-/-- Section 2: the pointwise dual is Hausdorff. -/
+/-- `Dual L` with the product topology is Hausdorff. -/
 instance dualT2Space {L : Type u} [Lattice L] : T2Space (Dual L) :=
   inferInstanceAs (T2Space (Subtype _))
 
-/-- Section 2: compactness of the dual in its pointwise topology. -/
+/-- `Dual L` with the product topology is compact. -/
 instance dualCompactSpace {L : Type u} [Lattice L] : CompactSpace (Dual L) := by
   apply isCompact_iff_compactSpace.mp
   have hclosed : IsClosed {φ : L → ℝ | (∀ x y, φ (x ⊔ y) = φ x ⊔ φ y) ∧
@@ -45,47 +45,45 @@ instance dualCompactSpace {L : Type u} [Lattice L] : CompactSpace (Dual L) := by
   exact (isCompact_pi_infinite fun _ : L => isCompact_Icc (a := (-1 : ℝ)) (b := 1)).of_isClosed_subset
     hclosed (fun φ hφ x => abs_le.mp (hφ.2.2 x))
 
-/-- Section 2: forget the bound on a dual lattice homomorphism. -/
+/-- `φ : Dual L` as a lattice homomorphism from `L` to `ℝ`. -/
 def dualHom {L : Type u} [Lattice L] (φ : Dual L) : LatticeHom L ℝ where
   toFun := φ.val
   map_sup' := φ.property.1
   map_inf' := φ.property.2.1
 
-/-- The zero element of the pointwise dual. -/
+/-- The constant zero function on `L`as the zero element of `Dual L`. -/
 def zeroDual (L : Type u) [Lattice L] : Dual L :=
   ⟨fun _ => 0, by simp⟩
 
-/-- Constant dual homomorphisms, including the constants `1` and `-1`. -/
+/-- The function mapping each element of `L` to a constant value `c` as an element of `Dual L`. -/
 def constantDual (L : Type u) [Lattice L] (c : ℝ) (hc : |c| ≤ 1) : Dual L :=
   ⟨fun _ => c, by simp [hc]⟩
 
-/-- Section 2: positive homogeneity, with scaling restricted to the dual. -/
+/-- A function from `Dual L` to `ℝ` is positively homogeneous if `f (r * φ) = r * f (φ)` for all `r ≥ 0` and `φ, ψ : Dual L`. -/
 def PositivelyHomogeneous {L : Type u} [Lattice L] (f : Dual L → ℝ) : Prop :=
   ∀ (r : ℝ), 0 ≤ r → ∀ φ ψ : Dual L,
     (∀ x, ψ.val x = r * φ.val x) → f ψ = r * f φ
 
-/-- Equation (1) (`eq:FBL-L-norm`): the constraint on a finite test family. -/
+/-- The constraint `sup_{x : L} ∑ i, |φ_i x| ≤ 1` on a finite family `φ : Fin n → Dual L`. -/
 def Admissible {L : Type u} [Lattice L] {n : ℕ} (φ : Fin n → Dual L) : Prop :=
   ∀ x : L, ∑ i, |(φ i).val x| ≤ 1
 
-/-- Equation (1) (`eq:FBL-L-norm`), with infinity retained for functions whose free norm is
-infinite. -/
+/-- Equation (1) (`eq:FBL-L-norm`), for the free norm of `f : Dual L → ℝ` as the (possibly infinite) supremum of `\sum |f(φ i)|` when `φ : Fin n → Dual L` is admissible. -/
 def freeENorm {L : Type u} [Lattice L] (f : Dual L → ℝ) : ℝ≥0∞ :=
   ⨆ (n : ℕ) (φ : Fin n → Dual L) (_ : Admissible φ),
     ∑ i, ENNReal.ofReal |f (φ i)|
 
-/-- Equation (1) (`eq:FBL-L-norm`): the real free norm; its use as a norm requires a separate
-finiteness proof. -/
+/-- Equation (1) (`eq:FBL-L-norm`) as the real-valued supremum supremum of `\sum |f(φ i)|` when `φ : Fin n → Dual L` is admissible. -/
 def freeNorm {L : Type u} [Lattice L] (f : Dual L → ℝ) : ℝ :=
   (freeENorm f).toReal
 
-/-- The zero function is positively homogeneous on the bounded character space. -/
+/-- The zero function is positively homogeneous on `Dual L`. -/
 theorem PositivelyHomogeneous.zero {L : Type u} [Lattice L] :
     PositivelyHomogeneous (0 : Dual L → ℝ) := by
   intro r _ φ ψ _
   simp
 
-/-- Pointwise addition preserves positive homogeneity on the character space. -/
+/-- Pointwise addition preserves positive homogeneity on `Dual L`. -/
 theorem PositivelyHomogeneous.add {L : Type u} [Lattice L]
     {f g : Dual L → ℝ} (hf : PositivelyHomogeneous f) (hg : PositivelyHomogeneous g) :
     PositivelyHomogeneous (f + g) := by
@@ -93,7 +91,7 @@ theorem PositivelyHomogeneous.add {L : Type u} [Lattice L]
   change f ψ + g ψ = r * (f φ + g φ)
   rw [hf r hr φ ψ h, hg r hr φ ψ h, mul_add]
 
-/-- Multiplying a homogeneous function by any real scalar preserves positive homogeneity. -/
+/-- Multiplying a positively homogeneous function on `Dual L` by any real scalar preserves positive homogeneity. -/
 theorem PositivelyHomogeneous.smul {L : Type u} [Lattice L]
     {f : Dual L → ℝ} (hf : PositivelyHomogeneous f) (c : ℝ) :
     PositivelyHomogeneous (c • f) := by
@@ -102,7 +100,7 @@ theorem PositivelyHomogeneous.smul {L : Type u} [Lattice L]
   rw [hf r hr φ ψ h]
   ring
 
-/-- The pointwise maximum of two positively homogeneous functions is positively homogeneous. -/
+/-- The pointwise maximum of two positively homogeneous functions on `Dual L` is positively homogeneous. -/
 theorem PositivelyHomogeneous.sup {L : Type u} [Lattice L]
     {f g : Dual L → ℝ} (hf : PositivelyHomogeneous f) (hg : PositivelyHomogeneous g) :
     PositivelyHomogeneous (f ⊔ g) := by
@@ -110,18 +108,18 @@ theorem PositivelyHomogeneous.sup {L : Type u} [Lattice L]
   change f ψ ⊔ g ψ = r * (f φ ⊔ g φ)
   rw [hf r hr φ ψ h, hg r hr φ ψ h, mul_max_of_nonneg _ _ hr]
 
-/-- Every admissible test of the zero function vanishes, so its extended free norm is zero. -/
+/-- The zero function  on `Dual L` has free norm equal to zero. -/
 @[simp] theorem freeENorm_zero {L : Type u} [Lattice L] :
     freeENorm (0 : Dual L → ℝ) = 0 := by
   simp [freeENorm]
 
-/-- Pointwise domination of absolute values implies domination of extended free norms. -/
+/-- The free norm on functions from `Dual L` to `ℝ` is monotone with respect to domination by pointwise absolute value. -/
 theorem freeENorm_mono_abs {L : Type u} [Lattice L] {f g : Dual L → ℝ}
     (h : ∀ φ, |f φ| ≤ |g φ|) : freeENorm f ≤ freeENorm g := by
   exact iSup_mono fun _ => iSup_mono fun φ => iSup_mono fun _ =>
     Finset.sum_le_sum fun i _ => ENNReal.ofReal_le_ofReal (h (φ i))
 
-/-- The extended free norm satisfies the triangle inequality, even when a norm is infinite. -/
+/-- The free norm on functions from `Dual L` to `ℝ` satisfies the triangle inequality. -/
 theorem freeENorm_add_le {L : Type u} [Lattice L] (f g : Dual L → ℝ) :
     freeENorm (f + g) ≤ freeENorm f + freeENorm g := by
   refine iSup_le fun n => iSup_le fun φ => iSup_le fun hφ => ?_
@@ -137,14 +135,14 @@ theorem freeENorm_add_le {L : Type u} [Lattice L] (f g : Dual L → ℝ) :
       (le_iSup_of_le n (le_iSup_of_le φ (le_iSup_of_le hφ le_rfl)))
       (le_iSup_of_le n (le_iSup_of_le φ (le_iSup_of_le hφ le_rfl)))
 
-/-- The extended free norm scales by the absolute value of a real scalar. -/
+/-- The free norm on functions from `Dual L` to `ℝ` scales by the absolute value of a real scalar. -/
 theorem freeENorm_smul {L : Type u} [Lattice L] (c : ℝ) (f : Dual L → ℝ) :
     freeENorm (c • f) = ENNReal.ofReal |c| * freeENorm f := by
   simp only [freeENorm, Pi.smul_apply, smul_eq_mul, abs_mul,
     ENNReal.ofReal_mul (abs_nonneg c), ENNReal.mul_iSup, Finset.mul_sum]
 
-/-- The extended free norm of a pointwise supremum is bounded by the sum of
-the two extended norms; in particular, finite norm is preserved by lattice operations. -/
+/-- The free norm on functions from `Dual L` to `ℝ` of a pointwise supremum is bounded by the sum of
+the two free norms. -/
 theorem freeENorm_sup_le {L : Type u} [Lattice L] (f g : Dual L → ℝ) :
     freeENorm (f ⊔ g) ≤ freeENorm f + freeENorm g := by
   calc
@@ -159,8 +157,7 @@ theorem freeENorm_sup_le {L : Type u} [Lattice L] (f g : Dual L → ℝ) :
     _ ≤ freeENorm (fun φ => |f φ|) + freeENorm (fun φ => |g φ|) := freeENorm_add_le _ _
     _ = freeENorm f + freeENorm g := by simp only [freeENorm, abs_abs]
 
-/-- A single character is an admissible test, so every absolute function value
-is bounded by the extended free norm. -/
+/-- The free norm on functions from `Dual L` to `ℝ` is larger or equal to `|f φ|` for any `φ : Dual L`. -/
 theorem ofReal_abs_le_freeENorm {L : Type u} [Lattice L]
     (f : Dual L → ℝ) (φ : Dual L) : ENNReal.ofReal |f φ| ≤ freeENorm f := by
   have hφ : Admissible (fun _ : Fin 1 => φ) := by
@@ -170,34 +167,33 @@ theorem ofReal_abs_le_freeENorm {L : Type u} [Lattice L]
     le_iSup_of_le 1 (le_iSup_of_le (fun _ : Fin 1 => φ) (le_iSup_of_le hφ le_rfl))
   simpa using h
 
-/-- Section 2: the pointwise coordinate evaluation, before passing to the free object. -/
+/-- For any element `x` in the lattice `L`, the coordinate function `coordinate x` is a function mapping `φ : Dual L` to `φ (x)` in `ℝ`. -/
 def coordinate {L : Type u} [Lattice L] (x : L) (φ : Dual L) : ℝ := φ.val x
 
-/-- Section 2: coordinate evaluations are positively homogeneous. -/
+/-- The coordinate function `coordinate x` is positively homogeneous. -/
 theorem coordinate_homogeneous {L : Type u} [Lattice L] (x : L) :
     PositivelyHomogeneous (coordinate x) := by
   exact fun _ _ _ _ h => h x
 
-/-- Section 2: the coordinate free norm is at most one. -/
+/-- The free norm of the coordinate function `coordinate x` is at most one. -/
 theorem coordinate_freeENorm_le_one {L : Type u} [Lattice L] (x : L) :
     freeENorm (coordinate x) ≤ 1 := by
   refine iSup_le fun n => iSup_le fun φ => iSup_le fun hφ => ?_
   rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => abs_nonneg (coordinate x (φ i)))]
   exact (ENNReal.ofReal_le_ofReal (hφ x)).trans_eq (by simp)
 
-/-- The supremum of the absolute coordinate values of a bounded character,
-used as its radius in homogeneous norm estimates. -/
+/-- The supremum of the absolute coordinate values of `φ : Dual L`. -/
 private def dualMagnitude {L : Type u} [Lattice L] (φ : Dual L) : ℝ :=
   ⨆ x, |φ.val x|
 
-/-- Every coordinate modulus is bounded by the supremum defining the character radius. -/
+/-- Every coordinate modulus is bounded by the supremum defining `dualMagnitude φ`. -/
 private theorem abs_le_dualMagnitude {L : Type u} [Lattice L]
     (φ : Dual L) (x : L) : |φ.val x| ≤ dualMagnitude φ :=
   le_ciSup (show BddAbove (Set.range fun y => |φ.val y|) from
     ⟨1, fun _ ⟨y, hy⟩ => hy ▸ φ.property.2.2 y⟩) x
 
-/-- The sum of the radii of an admissible family of lattice characters is at
-most two: finite joins and meets simultaneously bound their positive and negative extrema. -/
+/-- The sum of `dualMagnitude φ_i` over an admissible family `φ : Fin n → Dual L` is at
+most two. -/
 private theorem sum_dualMagnitude_le_two {L : Type u} [Lattice L] [Nonempty L]
     {n : ℕ} (φ : Fin n → Dual L) (hφ : Admissible φ) :
     ∑ i, dualMagnitude (φ i) ≤ 2 := by
@@ -240,8 +236,7 @@ private theorem sum_dualMagnitude_le_two {L : Type u} [Lattice L] [Nonempty L]
         mul_div_cancel₀ _ (ne_of_gt hn)] using hsum
     linarith [hpoints x]
 
-/-- A continuous homogeneous function at a character is bounded by the
-character radius times its uniform norm, by normalizing that character. -/
+/-- A continuous homogeneous function `f` at `φ : Dual L` is bounded by `dualMagnitude φ` times the uniform norm of `f`. -/
 private theorem homogeneous_abs_le_dualMagnitude {L : Type u} [Lattice L] [Nonempty L]
     (f : C(Dual L, ℝ)) (hh : PositivelyHomogeneous f) (φ : Dual L) :
     |f φ| ≤ dualMagnitude φ * ‖f‖ := by
@@ -269,8 +264,8 @@ private theorem homogeneous_abs_le_dualMagnitude {L : Type u} [Lattice L] [Nonem
     exact mul_le_mul_of_nonneg_left (by
       simpa only [Real.norm_eq_abs] using ContinuousMap.norm_coe_le_norm f ψ) ht
 
-/-- Every continuous positively homogeneous function has extended free norm
-at most twice its uniform norm, hence finite free norm. -/
+/-- Every continuous positively homogeneous function on `Dual L` has free norm
+bounded by twice its uniform norm. -/
 theorem freeENorm_continuous_homogeneous_le {L : Type u} [Lattice L] [Nonempty L]
     (f : C(Dual L, ℝ)) (hh : PositivelyHomogeneous f) :
     freeENorm f ≤ ENNReal.ofReal (2 * ‖f‖) := by
@@ -283,61 +278,61 @@ theorem freeENorm_continuous_homogeneous_le {L : Type u} [Lattice L] [Nonempty L
     _ = (∑ i, dualMagnitude (φ i)) * ‖f‖ := (Finset.sum_mul _ _ _).symm
     _ ≤ 2 * ‖f‖ := mul_le_mul_of_nonneg_right (sum_dualMagnitude_le_two φ hφ) (norm_nonneg f)
 
-/-- Section 2: evaluation is the universal extension of the scalar lattice map. -/
+/-- The Banach lattice homomorphism from `FBL L` to `ℝ` defined by the unique extension of `φ : L → ℝ`. -/
 def evalCLM {L : Type u} [Lattice L] [Nonempty L] (φ : Dual L) : FBL L →L[ℝ] ℝ :=
   lift (dualHom φ) ⟨1, fun x => by
     change ‖φ.val x‖ ≤ 1
     simpa only [Real.norm_eq_abs] using φ.property.2.2 x⟩
 
-/-- Section 2: the functional representation of an element of the quotient. -/
+/-- Functional representation of `f : FBL L` with value at `φ : Dual L` given by `evalCLM φ f`. -/
 def repr {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) (φ : Dual L) : ℝ :=
   evalCLM φ f
 
-/-- Section 2: generators are the coordinate functions. -/
+/-- The functional representation of the generators of the free Banach lattice correspond to the coordinate functions. -/
 theorem repr_delta {L : Type u} [Lattice L] [Nonempty L] (x : L) (φ : Dual L) :
     repr (delta x) φ = φ.val x := by
   exact lift_delta _ _ x
 
-/-- Section 2: evaluation preserves the vector lattice structure. -/
+/-- The functional representation is a vector lattice homomorphism. -/
 theorem repr_isVecLatHom {L : Type u} [Lattice L] [Nonempty L] (φ : Dual L) :
     IsVecLatHom (fun f : FBL L => repr f φ) := by
   exact lift_isVecLatHom _ _
 
-/-- The scalar representation of the zero free-lattice element is identically zero. -/
+/-- The functional representation of the zero element in the free Banach lattice is identically zero. -/
 @[simp] theorem repr_zero {L : Type u} [Lattice L] [Nonempty L] (φ : Dual L) :
     repr (0 : FBL L) φ = 0 := (evalCLM φ).map_zero
 
-/-- Scalar representation sends addition to pointwise addition. -/
+/-- Functional representation sends addition to pointwise addition. -/
 @[simp] theorem repr_add {L : Type u} [Lattice L] [Nonempty L]
     (f g : FBL L) (φ : Dual L) : repr (f + g) φ = repr f φ + repr g φ :=
   (evalCLM φ).map_add f g
 
-/-- Scalar representation commutes with real scalar multiplication. -/
+/-- Functional representation commutes with real scalar multiplication. -/
 @[simp] theorem repr_smul {L : Type u} [Lattice L] [Nonempty L]
     (r : ℝ) (f : FBL L) (φ : Dual L) : repr (r • f) φ = r * repr f φ :=
   (evalCLM φ).map_smul r f
 
-/-- Scalar representation commutes with negation. -/
+/-- Functional representation commutes with negation. -/
 @[simp] theorem repr_neg {L : Type u} [Lattice L] [Nonempty L]
     (f : FBL L) (φ : Dual L) : repr (-f) φ = -repr f φ :=
   (evalCLM φ).map_neg f
 
-/-- Scalar representation sends subtraction to pointwise subtraction. -/
+/-- Functional representation sends subtraction to pointwise subtraction. -/
 @[simp] theorem repr_sub {L : Type u} [Lattice L] [Nonempty L]
     (f g : FBL L) (φ : Dual L) : repr (f - g) φ = repr f φ - repr g φ :=
   (evalCLM φ).map_sub f g
 
-/-- Scalar representation sends the lattice supremum to the pointwise maximum. -/
+/-- Functional representation sends the lattice supremum to the pointwise maximum. -/
 @[simp] theorem repr_sup {L : Type u} [Lattice L] [Nonempty L]
     (f g : FBL L) (φ : Dual L) : repr (f ⊔ g) φ = repr f φ ⊔ repr g φ :=
   (repr_isVecLatHom φ).map_sup' f g
 
-/-- Scalar representation sends the lattice infimum to the pointwise minimum. -/
+/-- Functional representation sends the lattice infimum to the pointwise minimum. -/
 @[simp] theorem repr_inf {L : Type u} [Lattice L] [Nonempty L]
     (f g : FBL L) (φ : Dual L) : repr (f ⊓ g) φ = repr f φ ⊓ repr g φ :=
   (repr_isVecLatHom φ).map_inf' f g
 
-/-- Section 2: elements are continuous in the pointwise dual topology. -/
+/-- Functional representation of `f : FBL L` is continuous in the pointwise dual topology. -/
 theorem continuous_repr {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) :
     Continuous (repr f) := by
   let T : LatticeHom L C(Dual L, ℝ) := {
@@ -370,11 +365,11 @@ theorem continuous_repr {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) :
   rw [hfun]
   exact (S f).continuous
 
-/-- Section 2: the representation as a continuous function. -/
+/-- The functional representation of `f : FBL L` as a continuous function on `Dual L`. -/
 def asContinuousFunction {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) :
     C(Dual L, ℝ) := ⟨repr f, continuous_repr f⟩
 
-/-- Section 2: every represented element is positively homogeneous. -/
+/-- The functional representation of `f : FBL L` is positively homogeneous. -/
 theorem repr_homogeneous {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) :
     PositivelyHomogeneous (repr f) := by
   intro r hr φ ψ h
@@ -394,8 +389,8 @@ theorem repr_homogeneous {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) :
     simpa only [repr_delta] using h x
   exact congrArg (fun R : FBL L →L[ℝ] ℝ => R f) heq
 
-/-- A finite family of character evaluations defines an ell-one-valued lattice
-operator; its generator bound controls the sum of absolute evaluations by the quotient norm. -/
+/-- For every `f : FBL L`, and `φ : Fin n → Dual L`, we have ` ∑ i, |f (φ i)|` is bounded
+by `sup_{x : L} ∑ i, |φ_i x|` times the supremum norm of `f`. -/
 theorem sum_abs_repr_le_sup_mul_norm {L : Type u} [Lattice L] [Nonempty L]
     (f : FBL L) {n : ℕ} (φ : Fin n → Dual L) :
     ∑ i, |repr f (φ i)| ≤ (⨆ x, ∑ i, |(φ i).val x|) * ‖f‖ := by
@@ -449,27 +444,27 @@ theorem sum_abs_repr_le_sup_mul_norm {L : Type u} [Lattice L] [Nonempty L]
     _ ≤ ‖S‖ * ‖f‖ := S.le_opNorm f
     _ = (⨆ x, ∑ i, |(φ i).val x|) * ‖f‖ := by rw [hSnorm]
 
-/-- Admissibility makes a finite evaluation family contractive in the quotient norm. -/
+/-- For every `f : FBL L` and `φ : Fin n → Dual L` with `sup_{x : L} ∑ i, |φ_i x| ≤ 1`,
+the sum `\sum i, |repr f (φ i)|` is bounded by the supremum norm of `f`. -/
 theorem sum_abs_repr_le_norm {L : Type u} [Lattice L] [Nonempty L]
     (f : FBL L) {n : ℕ} (φ : Fin n → Dual L) (hφ : Admissible φ) :
     ∑ i, |repr f (φ i)| ≤ ‖f‖ := by
   exact (sum_abs_repr_le_sup_mul_norm f φ).trans
     ((mul_le_mul_of_nonneg_right (ciSup_le hφ) (norm_nonneg f)).trans_eq (one_mul _))
 
-/-- Taking the supremum over admissible tests bounds the extended functional
-free norm by the quotient norm of the represented element. -/
+/-- The free norm of `repr f` is bounded by the supremum norm of `f`. -/
 theorem repr_freeENorm_le {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) :
     freeENorm (repr f) ≤ ENNReal.ofReal ‖f‖ := by
   refine iSup_le fun n => iSup_le fun φ => iSup_le fun hφ => ?_
   rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => abs_nonneg (repr f (φ i)))]
   exact ENNReal.ofReal_le_ofReal (sum_abs_repr_le_norm f φ hφ)
 
-/-- Section 2: represented functions have finite free norm. -/
+/-- For every `f : FBL L`, the functional representation `repr f` has finite free norm. -/
 theorem repr_freeENorm_ne_top {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) :
     freeENorm (repr f) ≠ ⊤ :=
   ne_top_of_le_ne_top ENNReal.ofReal_ne_top (repr_freeENorm_le f)
 
-/-- Section 2: scalar evaluation is contractive. -/
+/-- For every `f : FBL L` and `φ : Dual L`, `|repr f φ|` is bounded by the quotient free norm of `f`. -/
 theorem abs_repr_le_norm {L : Type u} [Lattice L] [Nonempty L]
     (f : FBL L) (φ : Dual L) : |repr f φ| ≤ ‖f‖ := by
   have hnorm : ‖evalCLM φ‖ ≤ 1 := by
@@ -483,15 +478,15 @@ theorem abs_repr_le_norm {L : Type u} [Lattice L] [Nonempty L]
     _ ≤ 1 * ‖f‖ := mul_le_mul_of_nonneg_right hnorm (norm_nonneg f)
     _ = ‖f‖ := one_mul _
 
-/-- The uniform norm of the continuous representation is bounded by the quotient norm. -/
+/-- The uniform norm of the continuous representation is bounded by the quotient free norm. -/
 theorem norm_asContinuousFunction_le {L : Type u} [Lattice L] [Nonempty L]
     (f : FBL L) : ‖asContinuousFunction f‖ ≤ ‖f‖ :=
   (ContinuousMap.norm_le _ (norm_nonneg f)).mpr fun φ => by
     change ‖repr f φ‖ ≤ ‖f‖
     simpa only [Real.norm_eq_abs] using abs_repr_le_norm f φ
 
-/-- The scalar representation bundled as a contractive continuous linear map
-into continuous functions with their uniform norm. -/
+/-- The functional representation of the free Banach lattice `FBL L` bundled as a continuous linear map
+into continuous functions on `Dual L` with their uniform norm. -/
 private def reprContinuousLinearMap {L : Type u} [Lattice L] [Nonempty L] :
     FBL L →L[ℝ] C(Dual L, ℝ) :=
   ({ toFun := asContinuousFunction
@@ -502,8 +497,7 @@ private def reprContinuousLinearMap {L : Type u} [Lattice L] [Nonempty L] :
        change ‖asContinuousFunction f‖ ≤ 1 * ‖f‖
        simpa only [one_mul] using norm_asContinuousFunction_le f)
 
-/-- The quotient norm is at most twice the uniform representation norm,
-by extending the finite lattice-expression estimate through dense generation. -/
+/-- The quotient free norm is at most twice the uniform norm of the functional representation. -/
 theorem norm_le_two_norm_asContinuousFunction {L : Type u} [Lattice L] [Nonempty L]
     (f : FBL L) : ‖f‖ ≤ 2 * ‖asContinuousFunction f‖ := by
   let R : FBL L →L[ℝ] C(Dual L, ℝ) := reprContinuousLinearMap
@@ -519,7 +513,7 @@ theorem norm_le_two_norm_asContinuousFunction {L : Type u} [Lattice L] [Nonempty
     exact ContinuousMap.norm_coe_le_norm (asContinuousFunction g) ψ
   exact closure_minimal hbound hclosed ((dense_FVL L) f)
 
-/-- Section 2: the functional representation is faithful. -/
+/-- The functional representation of `FBL L` as continuous functions on `Dual L` is injective. -/
 theorem repr_injective {L : Type u} [Lattice L] [Nonempty L] :
     Function.Injective (repr (L := L)) := by
   intro f g h
@@ -534,7 +528,7 @@ theorem repr_injective {L : Type u} [Lattice L] [Nonempty L] :
   have hn := norm_le_two_norm_asContinuousFunction (f - g)
   simpa only [hc, norm_zero, mul_zero] using hn
 
-/-- Section 2: pointwise and quotient order agree. -/
+/-- The functional representation of `FBL L` as continuous functions on `Dual L` preserves the order. -/
 theorem le_iff_repr_le {L : Type u} [Lattice L] [Nonempty L] (f g : FBL L) :
     f ≤ g ↔ ∀ φ, repr f φ ≤ repr g φ := by
   constructor
@@ -547,7 +541,7 @@ theorem le_iff_repr_le {L : Type u} [Lattice L] [Nonempty L] (f g : FBL L) :
     rw [(repr_isVecLatHom φ).map_sup']
     exact sup_eq_right.mpr (h φ)
 
-/-- Section 2: distributivity makes the canonical lattice map injective. -/
+/-- The bounded lattice map `delta` mapping elements of `L` to generators in `FBL L` is injective. -/
 theorem delta_injective {L : Type u} [DistribLattice L] :
     Function.Injective (delta : L → FBL L) := by
   intro x y hxy
@@ -566,9 +560,8 @@ theorem delta_injective {L : Type u} [DistribLattice L] :
     norm_num at heq
   exact le_antisymm (hle y x hxy.symm) (hle x y hxy)
 
-/-- Finite-support fact used in the proofs of Theorem 3.2, Theorem 4.9 and Theorem 6.1: each
-algebraic free-lattice element lies in the vector sublattice generated by finitely many
-canonical generators. -/
+/-- Every `f` in the sublattice generated by the canonical generators lies in the vector sublattice
+generated by finitely many canonical generators. -/
 theorem FVL_finite_support {L : Type u} [Lattice L] [Nonempty L]
     (f : FBL L) (hf : f ∈ FVL L) :
     ∃ A : Finset L, f ∈ VectorSublattice.generated (delta '' (A : Set L)) := by
@@ -590,8 +583,7 @@ theorem FVL_finite_support {L : Type u} [Lattice L] [Nonempty L]
   exact VectorSublattice.subset_generated _ ⟨z i, Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩,
     hz i⟩
 
-/-- Countable-support fact used in the proofs of Theorem 4.9 and Theorem 6.1: each element lies in
-the closed vector sublattice generated by a countable subset of the lattice. -/
+/-- Every `f : FBL L` lies in the closed vector sublattice generated by a countable subset of the generators. -/
 theorem countable_support {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) :
     ∃ A : Set L, A.Countable ∧
       f ∈ (VectorSublattice.generated (delta '' A)).topologicalClosure := by
@@ -608,8 +600,9 @@ theorem countable_support {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) :
         obtain ⟨x, hx, rfl⟩ := hx
         exact VectorSublattice.subset_generated _ ⟨x, Set.mem_iUnion.mpr ⟨n, hx⟩, rfl⟩) (hA n)
 
-/-- Two characters agreeing on a subset evaluate every element of its closed
-generated vector sublattice equally. Thus such elements depend only on those coordinates. -/
+/-- If two elements of `Dual L` agree on a subset `A` of the lattice `L`, then for every `f : FBL L`
+in the closed vector sublattice generated by `A`, the representation `repr f` coincides on both
+elements. -/
 theorem repr_eq_of_agree_on_generatedClosure {L : Type u} [Lattice L] [Nonempty L]
     (f : FBL L) (A : Set L)
     (hf : f ∈ (VectorSublattice.generated (delta '' A)).topologicalClosure)
@@ -633,16 +626,15 @@ theorem repr_eq_of_agree_on_generatedClosure {L : Type u} [Lattice L] [Nonempty 
     simpa only [repr_delta] using h x hx
   exact closure_minimal hgen (isClosed_eq (evalCLM φ).continuous (evalCLM ψ).continuous) hf
 
-/-- Countable-coordinate dependence used in the proofs of Theorem 4.9 and Theorem 6.1: each
-represented function depends on only countably many generating coordinates. -/
+/-- For every `f : FBL L`, the functional representation depends on at most countably many generating coordinates. -/
 theorem countable_coordinate_dependence {L : Type u} [Lattice L] [Nonempty L]
     (f : FBL L) : ∃ A : Set L, A.Countable ∧ ∀ φ ψ : Dual L,
       (∀ x ∈ A, φ.val x = ψ.val x) → repr f φ = repr f ψ := by
   obtain ⟨A, hA, hf⟩ := countable_support f
   exact ⟨A, hA, repr_eq_of_agree_on_generatedClosure f A hf⟩
 
-/-- Any positively homogeneous function on the character space can be matched
-at two specified characters by the representation of a free-lattice element. -/
+/-- For every positively homogeneous function `f : Dual L → ℝ`, and `φ ψ : Dual L`, there is `g : FBL L`
+whose functional representation satisfies `repr g φ = f φ` and `repr g ψ = f ψ`. -/
 theorem exists_repr_interpolating_pair {L : Type u} [Lattice L] [Nonempty L]
     (f : Dual L → ℝ) (hh : PositivelyHomogeneous f) (φ ψ : Dual L) :
     ∃ g : FBL L, repr g φ = f φ ∧ repr g ψ = f ψ := by
@@ -683,9 +675,8 @@ theorem exists_repr_interpolating_pair {L : Type u} [Lattice L] [Nonempty L]
       · simp only [repr_add, repr_smul, hzψ, hwψ, div_mul_cancel₀ _ hd]
         ring
 
-/-- Representation fact recalled in the proof of Theorem 5.4: every continuous positively
-homogeneous function arises from the free lattice, by two-point lattice interpolation and the
-equivalent uniform norm. -/
+/-- Every continuous positively homogeneous function on `Dual L` is the functional representation of
+some element of `FBL L`. -/
 theorem exists_repr_of_continuous_homogeneous {L : Type u} [DistribLattice L]
     [Nonempty L] (f : Dual L → ℝ) (hc : Continuous f) (hh : PositivelyHomogeneous f) :
     ∃ g : FBL L, repr g = f := by

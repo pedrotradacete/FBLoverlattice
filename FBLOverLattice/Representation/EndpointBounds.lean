@@ -5,20 +5,20 @@ import FBLOverLattice.Representation.NormEquivalence
 noncomputable section
 namespace FBLOverLattice
 
-/-- Scalar evaluation preserves the vector lattice modulus. -/
+/-- Scalar evaluation of `repr f` preserves the vector lattice modulus. -/
 @[simp] theorem repr_abs {L : Type*} [Lattice L] [Nonempty L] (f : FBL L) (φ : Dual L) :
     repr |f| φ = |repr f φ| :=
   (VecLatHom.ofIsVecLatHom _ (repr_isVecLatHom φ)).map_abs f
 
-/-- Every represented element vanishes at the zero character by positive homogeneity. -/
+/-- Every `repr f` vanishes at the zero character by positive homogeneity. -/
 theorem repr_zeroDual {L : Type*} [Lattice L] [Nonempty L] (f : FBL L) :
     repr f (zeroDual L) = 0 := by
   have h := repr_homogeneous f 0 le_rfl (zeroDual L) (zeroDual L)
     (fun x => by simp [zeroDual])
   simpa only [zero_mul] using h
 
-/-- When `a` and `b` are endpoints of the lattice, their character values control
-evaluation of every free-lattice element, with its quotient norm as the constant. -/
+/-- When `a` and `b` are respectively the minimum and maximum of the lattice `L`, evaluation of
+elements of `Dual L` at `a` and `b` gives the minimum and maximum of the evaluation of any `f : FBL L`. -/
 theorem abs_repr_le_norm_mul_endpoints {L : Type*} [Lattice L] [Nonempty L]
     (a b : L) (ha : ∀ x, a ≤ x) (hb : ∀ x, x ≤ b)
     (f : FBL L) (φ : Dual L) :

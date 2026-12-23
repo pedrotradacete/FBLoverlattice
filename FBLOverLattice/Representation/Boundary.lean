@@ -6,9 +6,10 @@ import FBLOverLattice.Representation.EndpointBounds
 noncomputable section
 namespace FBLOverLattice
 
-/-- If `a` and `b` are endpoints, restriction to characters normalized at those endpoints
-identifies the free lattice with all continuous functions on the boundary. The equivalence
-preserves the vector lattice operations and is bounded in both directions. -/
+/-- If `a` and `b` are the minimum and maximum of the lattice `L`, restriction to elements of
+`Dual L` normalized at those endpoints identifies the free lattice with all continuous functions
+on this boundary. The equivalence preserves the vector lattice operations and is bounded in both
+directions. -/
 theorem endpoint_boundary_representation {L : Type*} [DistribLattice L] [Nonempty L]
     (a b : L) [CompactSpace {φ : Dual L // max |φ.val a| |φ.val b| = 1}]
     (ha : ∀ x, a ≤ x) (hb : ∀ x, x ≤ b) :

@@ -11,9 +11,7 @@ namespace FBLOverLattice
 variable {X : Type*} [NormedAddCommGroup X] [Lattice X]
   [IsOrderedAddMonoid X] [BanachLattice X]
 
-/-- The order-unit norm on a principal ideal of a Banach lattice is complete.
-BanLat supplies completeness for strictly positive generators; the zero ideal is
-trivial, and replacing any other generator by its modulus preserves the gauge norm. -/
+/-- Every principal ideal with its order-unit norm is complete. -/
 theorem principalGauge_complete (e : X) :
     let : NormedAddCommGroup (PrincipalGauge e) := OrderIdeal.principalNormedAddCommGroup e
     CompleteSpace (PrincipalGauge e) := by

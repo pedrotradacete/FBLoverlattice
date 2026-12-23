@@ -7,10 +7,9 @@ noncomputable section
 universe u v
 namespace FBLOverLattice
 
-/-- The strong Nakano property used in Corollary 3.3, with a uniform constant as clarified by the
-author. Every nonempty norm-bounded upward-directed subset of the positive cone has a positive
-upper bound of norm at most `C` times the supremum of its elements' norms. The constant `C ≥ 1`
-is fixed for the space, independently of the subset. -/
+/-- The strong Nakano property with constant `C`: Every nonempty norm-bounded upward-directed
+subset of the positive cone has a positive upper bound of norm at most `C` times the supremum of
+its elements' norms. -/
 def PaperStrongNakano (X : Type u) [NormedAddCommGroup X] [PartialOrder X] : Prop :=
   ∃ C : ℝ, 1 ≤ C ∧ ∀ A : Set X, A.Nonempty →
     (∀ x ∈ A, 0 ≤ x) → DirectedOn (· ≤ ·) A →
@@ -18,8 +17,7 @@ def PaperStrongNakano (X : Type u) [NormedAddCommGroup X] [PartialOrder X] : Pro
     ∃ b : X, 0 ≤ b ∧ (∀ x ∈ A, x ≤ b) ∧
       ‖b‖ ≤ C * sSup ((fun x : X => ‖x‖) '' A)
 
-/-- Strong-unit implication used in the proof of Corollary 3.3: a strong order unit supplies uniform
-norm-controlled upper bounds. -/
+/-- A Banach lattice with a strong-unit has the strong Nakano property. -/
 theorem paperStrongNakano_of_strongOrderUnit {X : Type u} [NormedAddCommGroup X]
     [Lattice X] [IsOrderedAddMonoid X] [BanachLattice X]
     (e : X) (he : StrongOrderUnit e) : PaperStrongNakano X := by
@@ -38,8 +36,7 @@ theorem paperStrongNakano_of_strongOrderUnit {X : Type u} [NormedAddCommGroup X]
   · simpa only [norm_smul, Real.norm_of_nonneg (mul_nonneg hC.le hR), mul_right_comm]
       using mul_le_mul_of_nonneg_right (le_max_right 1 (C * ‖e‖)) hR
 
-/-- Section 3: the AM-space assertion used in Corollary 3.3, with the author's
-uniform-constant upper-bound interpretation of the strong Nakano property. -/
+/-- An AM-space has the strong Nakano property if and only if it has a strong order unit. -/
 theorem paperStrongNakano_iff_strongUnit_AM {X : Type u} [NormedAddCommGroup X]
     [Lattice X] [IsOrderedAddMonoid X] [AMSpace X] :
     PaperStrongNakano X ↔ ∃ x : X, StrongOrderUnit x := by
@@ -63,8 +60,8 @@ theorem paperStrongNakano_iff_strongUnit_AM {X : Type u} [NormedAddCommGroup X]
   simpa [smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hx)] using
     smul_le_smul_of_nonneg_left (hub _ hmem) (norm_nonneg x)
 
-/-- AM-space transfer step in the proof of Corollary 3.3: the existence of a strong unit follows
-from the Nakano property whenever the lattice is isomorphic to an AM-space. -/
+/-- The existence of a strong unit follows from the Nakano property whenever the lattice is
+isomorphic to an AM-space. -/
 theorem strongUnit_of_nakano_of_equiv_AM {X : Type u} {Y : Type v}
     [NormedAddCommGroup X] [Lattice X] [IsOrderedAddMonoid X] [BanachLattice X]
     [NormedAddCommGroup Y] [Lattice Y] [IsOrderedAddMonoid Y] [AMSpace Y]

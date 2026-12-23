@@ -6,8 +6,8 @@ import BanLat.Examples.CofK.Basic
 
 Both the quotient model and the closed function lattice are concrete. Their
 canonical identification is contractive with inverse bounded by two; the
-finite-family norm is not identified with the quotient norm in general.
--/
+free norm as supremum of sums of evaluations over admissible families is
+not identified with the quotient norm in general. -/
 
 noncomputable section
 open scoped BigOperators Topology
@@ -16,7 +16,8 @@ open Filter
 universe u
 namespace FBLOverLattice
 
-/-- Section 2: finite-free-norm positively homogeneous functions, with pointwise operations. -/
+/-- The vector lattice of positively homogeneous functions on `Dual L` with finite free norm,
+equipped with pointwise operations, as a sublattice of `R^Dual L`. -/
 def finiteHomogeneousSublattice (L : Type u) [Lattice L] :
     VectorSublattice (Dual L → ℝ) where
   carrier := {f | PositivelyHomogeneous f ∧ freeENorm f ≠ ⊤}
@@ -29,14 +30,15 @@ def finiteHomogeneousSublattice (L : Type u) [Lattice L] :
   sup_mem' := fun hf hg => ⟨hf.1.sup hg.1,
     ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨hf.2, hg.2⟩) (freeENorm_sup_le _ _)⟩
 
-/-- Section 2: the ambient Banach lattice of homogeneous functions with finite free norm. -/
+/-- The vector lattice of positively homogeneous functions on `Dual L` with finite free norm,
+equipped with pointwise operations and the free norm. -/
 def FunctionSpace (L : Type u) [Lattice L] : Type u := finiteHomogeneousSublattice L
 
-/-- Homogeneous functions of finite free norm inherit pointwise addition and negation. -/
+/-- Positively homogeneous functions of finite free norm inherit pointwise addition and negation. -/
 instance (L : Type u) [Lattice L] : AddCommGroup (FunctionSpace L) :=
   inferInstanceAs (AddCommGroup (finiteHomogeneousSublattice L))
 
-/-- The lattice operations on the finite-norm function space are pointwise maximum and minimum. -/
+/-- The lattice operations are pointwise maximum and minimum. -/
 instance (L : Type u) [Lattice L] : Lattice (FunctionSpace L) :=
   inferInstanceAs (Lattice (finiteHomogeneousSublattice L))
 
@@ -44,11 +46,11 @@ instance (L : Type u) [Lattice L] : Lattice (FunctionSpace L) :=
 instance (L : Type u) [Lattice L] : IsOrderedAddMonoid (FunctionSpace L) :=
   inferInstanceAs (IsOrderedAddMonoid (finiteHomogeneousSublattice L))
 
-/-- The homogeneous finite-norm sublattice inherits its real vector lattice structure. -/
+/-- The sublattice inherits its real vector lattice structure. -/
 instance (L : Type u) [Lattice L] : VectorLattice (FunctionSpace L) :=
   inferInstanceAs (VectorLattice (finiteHomogeneousSublattice L))
 
-/-- Use the real-valued admissible-family norm on the ambient homogeneous function space. -/
+/-- Use the real-valued admissible-family free norm on the ambient homogeneous function space. -/
 instance (L : Type u) [Lattice L] : Norm (FunctionSpace L) :=
   ⟨fun f => freeNorm f.val⟩
 
@@ -85,7 +87,7 @@ instance functionSpaceNormedAddCommGroup (L : Type u) [Lattice L] :
         change (freeENorm (0 : Dual L → ℝ)).toReal = 0
         simp }
 
-/-- The finite-family norm is solid and respects real scalar multiplication,
+/-- The finite-family free norm is solid and respects real scalar multiplication,
 making the function space a normed vector lattice. -/
 instance functionSpaceNormedVectorLattice (L : Type u) [Lattice L] :
     NormedVectorLattice (FunctionSpace L) where
@@ -98,13 +100,12 @@ instance functionSpaceNormedVectorLattice (L : Type u) [Lattice L] :
     rw [freeENorm_smul, ENNReal.toReal_mul, ENNReal.toReal_ofReal (abs_nonneg _),
       Real.norm_eq_abs]
 
-/-- Evaluation at any single character is contractive for the finite-family norm. -/
+/-- Evaluation at any single character is contractive for the finite-family free norm. -/
 theorem functionSpace_eval_le {L : Type u} [Lattice L]
     (f : FunctionSpace L) (φ : Dual L) : |f.val φ| ≤ ‖f‖ :=
   (ENNReal.ofReal_le_iff_le_toReal f.property.2).mp (ofReal_abs_le_freeENorm f.val φ)
 
-/-- Evaluation at a fixed character, bundled as a continuous linear functional
-to transfer norm Cauchy sequences to pointwise Cauchy sequences. -/
+/-- Evaluation at a fixed character, bundled as a continuous linear functional on `FunctionSpace L`. -/
 private def functionSpaceEvaluation {L : Type u} [Lattice L]
     (φ : Dual L) : FunctionSpace L →L[ℝ] ℝ :=
   ({ toFun := fun f => f.val φ
@@ -114,7 +115,8 @@ private def functionSpaceEvaluation {L : Type u} [Lattice L]
        change ‖f.val φ‖ ≤ 1 * ‖f‖
        simpa only [Real.norm_eq_abs, one_mul] using functionSpace_eval_le f φ)
 
-/-- An admissible finite sum of absolute function values is bounded by the function-space norm. -/
+/-- Any finite sum of absolute values of evaluations on an admissible family is bounded by the
+function space free norm. -/
 theorem sum_abs_functionSpace_le {L : Type u} [Lattice L]
     (f : FunctionSpace L) {n : ℕ} (φ : Fin n → Dual L) (hφ : Admissible φ) :
     ∑ i, |f.val (φ i)| ≤ ‖f‖ := by
@@ -139,8 +141,9 @@ private theorem functionSpace_limit_sub_bound {L : Type u} [Lattice L]
   filter_upwards [hN] with m hm
   exact (sum_abs_functionSpace_le (v m - v N) φ hφ).trans hm
 
-/-- A norm Cauchy sequence has a homogeneous pointwise limit of finite free norm,
-and the finite-test estimate upgrades pointwise convergence to norm convergence. -/
+/-- A norm Cauchy sequence with respect to the function-space free norm has a homogeneous
+pointwise limit of finite free norm, and the finite-test estimate upgrades pointwise convergence
+to norm convergence. -/
 instance functionSpaceCompleteSpace (L : Type u) [Lattice L] :
     CompleteSpace (FunctionSpace L) := by
   refine Metric.complete_of_cauchySeq_tendsto fun v hv => ?_
@@ -177,29 +180,31 @@ instance functionSpaceCompleteSpace (L : Type u) [Lattice L] :
   rw [dist_eq_norm, norm_sub_rev]
   linarith
 
-/-- The complete homogeneous function space with its solid finite-family norm is a Banach lattice. -/
+/-- The complete function space of positively homogeneous functions with its solid finite-family
+norm is a Banach lattice. -/
 instance functionSpaceBanachLattice (L : Type u) [Lattice L] :
     BanachLattice (FunctionSpace L) where
 
-/-- Section 2: the coordinate evaluation as an element of the ambient function space. -/
+/-- The coordinate evaluation at `x : L` as an element of the ambient `FunctionSpace L`. -/
 def coordinateVector {L : Type u} [Lattice L] (x : L) : FunctionSpace L :=
   ⟨coordinate x, coordinate_homogeneous x,
     ne_top_of_le_ne_top ENNReal.one_ne_top (coordinate_freeENorm_le_one x)⟩
 
-/-- Section 2: the closed vector sublattice generated by all evaluation functions. -/
+/-- The closed vector sublattice of `FunctionSpace L` generated by all evaluation functions. -/
 def generatedFunctionLattice (L : Type u) [Lattice L] : VectorSublattice (FunctionSpace L) :=
   (VectorSublattice.generated (Set.range (coordinateVector (L := L)))).topologicalClosure
 
-/-- Section 2: the functional model of the free Banach lattice. -/
+/-- The functional model of the free Banach lattice as the closed sublattice of the function space
+generated by the coordinate functions. -/
 abbrev FunctionModel (L : Type u) [Lattice L] := generatedFunctionLattice L
 
-/-- The closed sublattice generated by the coordinate functions inherits BanLat's
-Banach lattice structure for closed vector sublattices. -/
+/-- The closed sublattice generated by the coordinate functions inherits the Banach lattice
+structure of the ambient function space. -/
 instance (L : Type u) [Lattice L] : BanachLattice (FunctionModel L) :=
   (generatedFunctionLattice L).banachLatticeCoe
     (VectorSublattice.isClosed_topologicalClosure _)
 
-/-- Section 2: the quotient and functional constructions are canonically lattice
+/-- The quotient and functional constructions are canonically lattice
 isomorphic, with forward norm at most one and inverse norm at most two. -/
 theorem exists_functionModel_isomorphism (L : Type u) [DistribLattice L] [Nonempty L] :
     ∃ e : VecLatEquiv (FBL L) (FunctionModel L),
@@ -272,14 +277,13 @@ theorem exists_functionModel_isomorphism (L : Type u) [DistribLattice L] [Nonemp
   exact fun g => (hbound (e.toLinearEquiv.symm g)).trans_eq
     (congrArg (fun h : FunctionModel L => 2 * ‖h‖) (e.toLinearEquiv.apply_symm_apply g))
 
-/-- Norm comparison used to justify uniform approximation in the proofs of Theorem 4.9 and
-Theorem 6.1: the uniform representation norm and the quotient norm are equivalent, with bounds
+/-- The representation uniform norm and the free quotient norm are equivalent, with bounds
 one and two. -/
 theorem norm_comparison {L : Type u} [DistribLattice L] [Nonempty L] (f : FBL L) :
     ‖asContinuousFunction f‖ ≤ ‖f‖ ∧ ‖f‖ ≤ 2 * ‖asContinuousFunction f‖ :=
   ⟨norm_asContinuousFunction_le f, norm_le_two_norm_asContinuousFunction f⟩
 
-/-- Sections 3 and 5: the continuous positively homogeneous functions, with the sup norm. -/
+/-- The vector sublattice of continuous positively homogeneous functions on `Dual L`. -/
 def continuousHomogeneousSublattice (L : Type u) [Lattice L] :
     VectorSublattice C(Dual L, ℝ) where
   carrier := {f | PositivelyHomogeneous f}
@@ -288,7 +292,7 @@ def continuousHomogeneousSublattice (L : Type u) [Lattice L] :
   smul_mem' := fun c _ hf => hf.smul c
   sup_mem' := fun hf hg => hf.sup hg
 
-/-- The continuous homogeneous sublattice is closed for the uniform norm. -/
+/-- The sublattice of continuous positively homogeneous functions is closed for the uniform norm. -/
 theorem continuousHomogeneous_isClosed (L : Type u) [Lattice L] :
     IsClosed (continuousHomogeneousSublattice L : Set C(Dual L, ℝ)) := by
   change IsClosed {f : C(Dual L, ℝ) | ∀ r : ℝ, 0 ≤ r → ∀ φ ψ : Dual L,
@@ -299,15 +303,16 @@ theorem continuousHomogeneous_isClosed (L : Type u) [Lattice L] :
   exact isClosed_eq (continuous_eval_const ψ)
     (continuous_const.mul (continuous_eval_const φ))
 
-/-- Section 3: a concrete AM-space model, with its equivalent uniform norm. -/
+/-- A concrete AM-space model of the space of continuous positively homogeneous functions, with
+its equivalent uniform norm. -/
 abbrev AMModel (L : Type u) [Lattice L] := continuousHomogeneousSublattice L
 
-/-- The continuous homogeneous functions form a closed vector sublattice of
+/-- The continuous positively homogeneous functions form a closed vector sublattice of
 `C(Dual L)`, hence a Banach lattice in the uniform norm. -/
 instance (L : Type u) [Lattice L] : BanachLattice (AMModel L) :=
   (continuousHomogeneousSublattice L).banachLatticeCoe (continuousHomogeneous_isClosed L)
 
-/-- The uniform norm on nonnegative continuous homogeneous functions takes a
+/-- The uniform norm on the space of continuous positively homogeneous functions takes a
 pointwise maximum to the maximum of the two norms, giving an AM-space. -/
 instance amModelAMSpace (L : Type u) [Lattice L] : AMSpace (AMModel L) where
   norm_add_eq_max_of_inf_eq_zero := by
@@ -316,8 +321,7 @@ instance amModelAMSpace (L : Type u) [Lattice L] : AMSpace (AMModel L) where
     exact AMSpace.norm_add_eq_max_of_inf_eq_zero
       (congrArg (fun h : AMModel L => h.val) h)
 
-/-- AM-space representation recalled in the proof of Corollary 3.3 from AMCRARZ2022b, Theorem 3.9.
-The lattice isomorphism is canonical on functions, but is not asserted to be isometric. -/
+/-- AM-space representation of the free Banach lattice over a distributive lattice. -/
 theorem exists_AM_representation (L : Type u) [DistribLattice L] [Nonempty L] :
     ∃ e : VecLatEquiv (FBL L) (AMModel L), ∀ f φ, (e f).val φ = repr f φ := by
   let T : VecLatHom (FBL L) (AMModel L) := {

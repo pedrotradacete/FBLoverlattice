@@ -8,10 +8,8 @@ import BanLat.OrderContinuous.Basic
 noncomputable section
 namespace FBLOverLattice
 
-/-- Topological criterion used to prove Theorem 5.4: preconnectedness of the nonzero scalar
-characters rules out proper nonzero projection bands, since the two band components would
-separate this character space. Lemma 5.2 supplies this hypothesis for a nontrivial distributive
-lattice. -/
+/-- Preconnectedness of the nonzero scalar elements of `Dual L` rules out proper nonzero
+projection bands, since the two band components would separate this character space. -/
 theorem projectionBand_trivial_of_preconnected {L : Type*} [Lattice L] [Nonempty L]
     (hc : IsPreconnected {φ : Dual L | φ ≠ zeroDual L}) (B : ProjectionBand (FBL L)) :
     (B : Set (FBL L)) = {0} ∨ (B : Set (FBL L)) = Set.univ := by
@@ -77,8 +75,7 @@ theorem projectionBand_trivial_of_preconnected {L : Type*} [Lattice L] [Nonempty
     · rintro _ rfl
       exact B.toBand.toOrderIdeal.toSubmodule.zero_mem
 
-/-- The positive and negative parts of a canonical generator give disjoint nonzero
-positive elements, as detected by the constant characters of opposite signs. -/
+/-- If `L` is a nonempty lattice, then there exist disjoint nonzero positive elements in `FBL L`. -/
 theorem exists_disjoint_nonzero_positive {L : Type*} [Lattice L] [Nonempty L] :
     ∃ a b : FBL L, 0 ≤ a ∧ 0 ≤ b ∧ a ≠ 0 ∧ b ≠ 0 ∧ IsVLDisjoint a b := by
   let x := Classical.choice ‹Nonempty L›
@@ -123,9 +120,7 @@ variable {L : Type*} [Lattice L] [Nonempty L]
       (B : Set (FBL L)) = {0} ∨ (B : Set (FBL L)) = Set.univ)
 include hP
 
-/-- Corollary 5.5(1), assuming the projection-band conclusion of Theorem 5.4: if all projection
-bands are trivial, the free lattice cannot be Dedekind sigma-complete: its nontrivial principal
-band would otherwise be a projection band. -/
+/-- If all projection bands are trivial, the free lattice cannot be Dedekind sigma-complete. -/
 theorem not_sigmaComplete_of_projectionBands_trivial :
     ¬ (∀ A : Set (FBL L), A.Countable → A.Nonempty → BddAbove A → ∃ x, IsLUB A x) := by
   intro hcomplete
@@ -141,21 +136,17 @@ theorem not_sigmaComplete_of_projectionBands_trivial :
   rw [hPB] at ht
   exact principalBand_not_trivial_of_disjoint hane hbne hd ht
 
-/-- Corollary 5.5(2), assuming the projection-band conclusion of Theorem 5.4: triviality of all
-projection bands rules out an order-continuous norm, since order continuity would give the order
-completeness excluded above. -/
+/-- Triviality of all projection bands rules out an order-continuous norm. -/
 theorem not_orderContinuous_of_projectionBands_trivial : ¬ IsOrderContinuousNorm (FBL L) := by
   intro h
-  letI : IsOrderContinuousNorm (FBL L) := h
-  letI : ConditionallyCompleteLattice (FBL L) :=
+  let : IsOrderContinuousNorm (FBL L) := h
+  let : ConditionallyCompleteLattice (FBL L) :=
     BanachLattice.conditionallyCompleteLatticeOfIsOrderContinuousNorm
   apply not_sigmaComplete_of_projectionBands_trivial hP
   intro A _ hne hb
   exact ⟨sSup A, isLUB_csSup hne hb⟩
 
-/-- Corollary 5.5(3), assuming the projection-band conclusion of Theorem 5.4: if all projection
-bands are trivial, the free lattice has no atoms: an atomic principal band would force the whole
-space to be one-dimensional. -/
+/-- If all projection bands are trivial, the free lattice has no atoms. -/
 theorem no_atoms_of_projectionBands_trivial (a : FBL L) : ¬ IsVLAtom a := by
   intro ha
   obtain ⟨P, hPband⟩ := exists_projectionBand_principalBand_of_isVLAtom ha

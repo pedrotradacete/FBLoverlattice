@@ -7,14 +7,14 @@ noncomputable section
 universe u
 namespace FBLOverLattice
 
-/-- A separate type for the principal ideal carrying its gauge norm. -/
+/-- A type for the principal ideal of all elements `x` in a vector lattice `X` such that
+exists a constant `C` with `|x| ≤ C • e`. -/
 def PrincipalGauge {X : Type u} [AddCommGroup X] [Lattice X]
     [IsOrderedAddMonoid X] [VectorLattice X] (e : X) : Type u :=
   ↥(OrderIdeal.principalSubmodule e)
 
-/-- Uniform domination lemma used to justify the proof of Theorem 3.2: a strong order unit in a
-Banach lattice dominates its entire norm unit ball with one constant, by automatic continuity
-into its principal ideal. -/
+/-- If `e` is a strong order unit in a Banach lattice `X`, then there is `C>0` such that every
+element `x` in `X` satisfies `|x| ≤ (C * ‖x‖) • e`. -/
 theorem strongOrderUnit_norm_bound {X : Type u} [NormedAddCommGroup X]
     [Lattice X] [IsOrderedAddMonoid X] [BanachLattice X]
     (e : X) (he : StrongOrderUnit e) :

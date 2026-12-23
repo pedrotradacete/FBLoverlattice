@@ -12,7 +12,9 @@ open scoped Topology
 namespace FBLOverLattice
 open ContinuousMap
 
-/-- Two-point interpolation in a sublattice suffices to approximate one target. -/
+/-- Let `L` be a non-empty sublattice of `C(X, ℝ)`. If `f : C(X, ℝ)` is such that for every pair
+`x y : X`, there exists `g : L` such that `g x = f x` and `g y = f y`, then `f` belongs to the
+closure of `L`. -/
 theorem mem_closure_of_pairwise_interpolation {X : Type*} [TopologicalSpace X]
     [CompactSpace X] (L : Set C(X, ℝ)) (nA : L.Nonempty)
     (inf_mem : ∀ᵉ (f ∈ L) (g ∈ L), f ⊓ g ∈ L)

@@ -10,7 +10,7 @@ universe u
 namespace FBLOverLattice
 
 /-- Prime-ideal construction used in the proof of Lemma 5.1: the characteristic function of the
-complement of a prime ideal preserves the lattice operations. -/
+complement of a prime ideal as a lattice homomorphism. -/
 def primeIdealCharacter {L : Type u} [DistribLattice L]
     (I : Order.Ideal L) (hI : Order.Ideal.IsPrime I) : LatticeHom L ℝ where
   toFun x := by classical exact if x ∈ I then 0 else 1
@@ -27,8 +27,8 @@ def primeIdealCharacter {L : Type u} [DistribLattice L]
     simp only [hmem]
     split_ifs <;> simp_all
 
-/-- Lemma 3.1 (`lem:strong-separation`), in bundled lattice-homomorphism form: if `y` is not below
-`x`, there is a homomorphism with values in `[0, 1]` taking value zero at `x` and one at `y`. -/
+/-- Lemma 3.1: if `y` is not below `x`, there is a lattice homomorphism with values in `[0, 1]`
+taking value zero at `x` and one at `y`. -/
 theorem exists_separating_latticeHom {L : Type u} [DistribLattice L]
     (x y : L) (h : ¬ y ≤ x) :
     ∃ φ : LatticeHom L ℝ, φ x = 0 ∧ φ y = 1 ∧ ∀ z, 0 ≤ φ z ∧ φ z ≤ 1 := by
