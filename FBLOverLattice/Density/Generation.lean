@@ -12,7 +12,7 @@ universe u
 namespace FBLOverLattice
 namespace RationalLatticeExpressions
 
-/-- Arities for rational lattice expressions: zero and generators are nullary,
+/-- Arities for rational lattice-linear expressions: zero and generators are nullary,
 addition and supremum are binary, and rational scalar multiplication is unary. -/
 private abbrev Operands (L : Type u) : ℕ ⊕ L → Type
   | .inl 0 => Empty
@@ -33,8 +33,7 @@ private def operate (γ : L → X) : (Σ op, Operands L op → X) → X
   | ⟨.inl (n + 3), f⟩ => ((Encodable.decode (α := ℚ) n).getD 0 : ℝ) • f ()
   | ⟨.inr l, _⟩ => γ l
 
-/-- Values of finite rational lattice expressions in the generators. Counting their
-expression trees will bound the density character of the generated lattice. -/
+/-- Values of finite rational lattice expressions in the generators. -/
 private def denseSet (γ : L → X) : Set X := Set.range (WType.elim _ (operate γ))
 
 /-- The zero expression places zero in the set of rational expression values. -/
@@ -62,8 +61,7 @@ private theorem rat_smul_mem (γ : L → X) (q : ℚ) {x : X} (hx : x ∈ denseS
   refine ⟨WType.mk (.inl (Encodable.encode q + 3)) (fun _ => a), ?_⟩
   simp [WType.elim, operate, Encodable.encodek]
 
-/-- The closure of rational expression values is a real vector sublattice; density
-of the rationals supplies closure under arbitrary real scalar multiplication. -/
+/-- The closure of rational expression values is a real vector sublattice. -/
 private def closureSublattice (γ : L → X) : VectorSublattice X where
   carrier := closure (denseSet γ)
   zero_mem' := subset_closure (zero_mem γ)

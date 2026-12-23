@@ -10,9 +10,8 @@ open TopologicalSpace
 universe u
 namespace FBLOverLattice
 
-/-- Separation estimate in the proof of Theorem 4.1 and Proposition 4.3: distinct elements of a
-distributive lattice give canonical generators at norm distance at least one, using a separating
-scalar lattice homomorphism. -/
+/-- Distinct elements of a distributive lattice give canonical generators at norm distance at
+least one. -/
 theorem delta_separation {L : Type u} [DistribLattice L] (x y : L) (hxy : x ≠ y) :
     1 ≤ ‖delta x - delta y‖ := by
   let : Nonempty L := ⟨x⟩
@@ -28,13 +27,12 @@ theorem delta_separation {L : Type u} [DistribLattice L] (x y : L) (hxy : x ≠ 
   · simpa only [norm_sub_rev] using hsep y x (fun h' => hxy (le_antisymm h' h))
   · exact hsep x y h
 
-/-- Theorem 4.1, upper bound: the generating set bounds the density character of the free lattice by
-`max aleph0 |L|`, through rational lattice expressions. -/
+/-- The generating set bounds the density character of the free lattice by `max aleph0 |L|`. -/
 theorem density_FBL_upper (L : Type u) [Lattice L] :
     densityCharacter (FBL L) ≤ max Cardinal.aleph0 (Cardinal.mk L) :=
   RationalLatticeExpressions.density_le_of_generated_dense delta (dense_FVL L)
 
-/-- Theorem 4.1 (`thm:density`): for a nonempty distributive lattice, the density character of its
+/-- For a nonempty distributive lattice, the density character of its
 free Banach lattice is exactly `max aleph0 |L|`. -/
 theorem density_FBL_eq (L : Type u) [DistribLattice L] [Nonempty L] :
     densityCharacter (FBL L) = max Cardinal.aleph0 (Cardinal.mk L) := by
@@ -50,8 +48,7 @@ theorem density_FBL_eq (L : Type u) [DistribLattice L] [Nonempty L] :
     mk_le_densityCharacter_of_pairwise_le_dist delta zero_lt_one
       (fun x y h => by simpa only [dist_eq_norm] using delta_separation x y h)
 
-/-- Free-set density formula recalled in the proof of Theorem 4.1: the free Banach lattice on a
-nonempty set has density character exactly `max aleph0 |L|`. -/
+/-- The free Banach lattice on a nonempty set has density character exactly `max aleph0 |L|`. -/
 theorem density_FreeSet_eq (L : Type u) [Nonempty L] :
     densityCharacter (FreeSet L) = max Cardinal.aleph0 (Cardinal.mk L) := by
   have hd : Dense (VectorSublattice.generated (Set.range (setGenerator : L → FreeSet L)) :
@@ -94,9 +91,7 @@ theorem density_FreeSet_eq (L : Type u) [Nonempty L] :
     simpa only [one_mul] using
       mul_le_mul_of_nonneg_right hnorm (norm_nonneg (setGenerator x - setGenerator y))
 
-/-- Line-segment argument used in the proof of Proposition 4.3: a nondegenerate order interval in a
-real normed vector lattice is infinite, since it contains the line segment between its
-endpoints. -/
+/-- A nondegenerate order interval in a real normed vector lattice is infinite. -/
 theorem infinite_orderInterval {X : Type u} [NormedAddCommGroup X] [Lattice X]
     [IsOrderedAddMonoid X] [NormedVectorLattice X] {a b : X} (h : a < b) :
     Infinite (Set.Icc a b) := by
@@ -114,8 +109,8 @@ theorem infinite_orderInterval {X : Type u} [NormedAddCommGroup X] [Lattice X]
   have heq := congrArg (fun z : Set.Icc a b => z.val) hst
   exact smul_left_injective ℝ (sub_ne_zero.mpr (ne_of_gt h)) (add_left_cancel heq)
 
-/-- Proposition 4.3, lower bound: the interval between two distinct canonical generators has density
-character at least `max aleph0 |[a, b]|`, by separation of the generators it contains. -/
+/-- The interval between two distinct canonical generators has density
+character at least `max aleph0 |[a, b]|`. -/
 theorem interval_density_lower {L : Type u} [DistribLattice L] [Nonempty L]
     (a b : L) (h : a < b) :
     max Cardinal.aleph0 (Cardinal.mk (Set.Icc a b)) ≤

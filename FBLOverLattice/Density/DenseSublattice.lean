@@ -7,7 +7,7 @@ noncomputable section
 universe v
 namespace FBLOverLattice
 
-/-- Approximation lemma used to prove Lemma 4.7: a dense vector sublattice of `C(K)` containing the
+/-- A dense vector sublattice of `C(K)` containing the
 constants approximates each nonnegative continuous function from below by a nonnegative element,
 uniformly to any precision. -/
 theorem exists_approximation_below {K : Type v} [TopologicalSpace K]
@@ -25,7 +25,7 @@ theorem exists_approximation_below {K : Type v} [TopologicalSpace K]
     refine lt_of_lt_of_le ?_ (le_max_left (u x - ε / 2) 0)
     linarith [(abs_lt.mp (hp x)).2]
 
-/-- Lemma 4.7: every nonnegative `f` in `C(K)` is the supremum of the
+/-- Every nonnegative `f` in `C(K)` is the supremum of the
 nonnegative elements below it in a dense vector sublattice containing the constants. -/
 theorem isLUB_of_dense_constants {K : Type v} [TopologicalSpace K]
     [CompactSpace K] [T2Space K] (S : VectorSublattice C(K, ℝ))
@@ -38,8 +38,7 @@ theorem isLUB_of_dense_constants {K : Type v} [TopologicalSpace K]
     exists_approximation_below S hd hc f hf (f x - u x) (sub_pos.mpr (lt_of_not_ge h))
   exact (not_lt_of_ge (hu ⟨hg, hg0, hgf⟩ x)) (by simpa using hgx x)
 
-/-- Lemma 4.7 (`lem:order-dense`): a norm-dense vector sublattice of `C(K)`
-containing all constants is order dense. -/
+/-- A norm-dense vector sublattice of `C(K)` containing all constants is order dense. -/
 theorem orderDense_of_dense_constants {K : Type v} [TopologicalSpace K]
     [CompactSpace K] [T2Space K] (S : VectorSublattice C(K, ℝ))
     (hd : Dense (S : Set C(K, ℝ)))

@@ -10,8 +10,7 @@ noncomputable section
 universe u
 namespace FBLOverLattice
 
-/-- Construction in the converse proof of Theorem 4.9: the lattice homomorphism cutting a chain at a
-given point. -/
+/-- A lattice homomorphism from a totally ordered `L`into `{0, 1}` cutting at a given point `a : L`. -/
 def chainCutDual {L : Type u} [LinearOrder L] (a : L) : Dual L :=
   ⟨fun x => if x < a then 0 else 1, by
     have hm : Monotone (fun x : L => if x < a then (0 : ℝ) else 1) := by
@@ -24,8 +23,7 @@ def chainCutDual {L : Type u} [LinearOrder L] (a : L) : Dual L :=
         simp only [ite_eq_right hx, ite_eq_right hy, le_refl]
     exact ⟨hm.map_sup, hm.map_inf, fun x => by dsimp only; split_ifs <;> norm_num⟩⟩
 
-/-- Construction in the converse proof of Theorem 4.9: convex combinations of dual homomorphisms on
-a chain. -/
+/-- Convex combinations of dual homomorphisms on a totally ordered lattice. -/
 def chainDualCombination {L : Type u} [LinearOrder L]
     (φ ψ : Dual L) (t : ℝ) (ht : t ∈ Set.Icc (0 : ℝ) 1) : Dual L :=
   ⟨fun x => t * φ.val x + (1 - t) * ψ.val x, by
@@ -44,14 +42,14 @@ def chainDualCombination {L : Type u} [LinearOrder L]
         (mul_le_mul_of_nonneg_left (ψ.property.2.2 x) (sub_nonneg.mpr ht.2))
       _ = 1 := by ring⟩
 
-/-- Construction in the converse proof of Theorem 4.9: the positive obstruction associated with an
-unbounded increasing sequence. The sum uses `n+1` to match the source's sum starting at one. -/
+/-- The positive obstruction `(|delta (s 0)| - ∑' n : ℕ, α n • |delta (s (n + 1))|) ⊔ 0`associated with an
+unbounded increasing sequence. -/
 def orderDensityObstruction {L : Type u} [Lattice L] (s : ℕ → L)
     (α : ℕ → ℝ) : FBL L :=
   (|delta (s 0)| - ∑' n : ℕ, α n • |delta (s (n + 1))|) ⊔ 0
 
-/-- Convergence step in the converse proof of Theorem 4.9: the obstruction series converges in the
-free norm. -/
+/-- The obstruction series `(|delta (s 0)| - ∑' n : ℕ, α n • |delta (s (n + 1))|) ⊔ 0`converges
+in the free norm. -/
 theorem obstruction_series_summable {L : Type u} [Lattice L]
     (s : ℕ → L) (α : ℕ → ℝ) (hα : Summable α) :
     Summable (fun n => α n • |delta (s (n + 1))|) := by
@@ -60,9 +58,8 @@ theorem obstruction_series_summable {L : Type u} [Lattice L]
   rw [norm_smul, norm_abs_eq_norm]
   exact mul_le_of_le_one_right (norm_nonneg _) (norm_delta_le_one _)
 
-/-- Obstruction formula in the converse proof of Theorem 4.9: evaluation of the obstruction is the
-positive part of the first coordinate modulus minus the weighted sum of the remaining coordinate
-moduli. -/
+/-- Evaluation of the obstruction is the positive part of the first coordinate modulus minus the
+weighted sum of the remaining coordinate moduli. -/
 theorem repr_orderDensityObstruction {L : Type u} [Lattice L] [Nonempty L]
     (s : ℕ → L) (α : ℕ → ℝ) (hα : Summable α) (φ : Dual L) :
     repr (orderDensityObstruction s α) φ =
@@ -86,8 +83,7 @@ private theorem eval_tuple_smul {n : ℕ} (x : Fin n → ℝ) (t : LLexpr n)
       map_inf' := fun x y => nonneg_smul_inf x y r hr }
   exact (LLexpr.map_eval S x t).symm
 
-/-- Obstruction argument in the converse proof of Theorem 4.9: no positive algebraic element is
-dominated by this obstruction. -/
+/-- No positive element in `FVL L` is dominated by `(|delta (s 0)| - ∑' n : ℕ, α n • |delta (s (n + 1))|) ⊔ 0`. -/
 theorem orderDensityObstruction_properties {L : Type u} [LinearOrder L]
     [Nonempty L] (s : ℕ → L) (hs : Monotone s) (hb : ¬ BddAbove (Set.range s))
     (α : ℕ → ℝ) (hα : ∀ n, 0 < α n) (hS : Summable α) (hSum : (∑' n, α n) < 1) :
@@ -174,8 +170,7 @@ theorem orderDensityObstruction_properties {L : Type u} [LinearOrder L]
   rw [hfz] at hle
   exact (not_lt_of_ge hle) hgz
 
-/-- Theorem 4.9, upper-bound part of the converse for chains: for a chain, order density of the
-algebraic free lattice forces every countable subset of the generating lattice to have an upper
+/-- For a totally ordered set `L`, order density of `FVL L` forces every countable subset of `L` to have an upper
 bound. -/
 theorem countable_bddAbove_of_orderDense_FVL {L : Type u} [LinearOrder L] [Nonempty L]
     (hd : (FVL L).IsOrderDense) (A : Set L) (hA : A.Countable) : BddAbove A := by
@@ -200,7 +195,8 @@ theorem countable_bddAbove_of_orderDense_FVL {L : Type u} [LinearOrder L] [Nonem
   have hg0 := hob g hg hgpos.le hgf
   exact (ne_of_gt hgpos) hg0
 
-/-- The lattice isometry to the free lattice on the opposite order preserves algebraic generation. -/
+/-- The lattice isometry to the free lattice on the opposite order maps elements of `FVL L`
+to elements of `FVL (OrderDual L)`. -/
 theorem oppositeOperator_mem_FVL {L : Type u} [Lattice L] [Nonempty L]
     (f : FBL L) (hf : f ∈ FVL L) : oppositeOperator L f ∈ FVL (OrderDual L) := by
   let S := VecLatHom.ofIsVecLatHom (oppositeOperator L) (oppositeOperator_isVecLatHom L)
@@ -241,9 +237,8 @@ theorem orderDense_FVL_opposite {L : Type u} [Lattice L] [Nonempty L]
   change oppositeOperator L (oppositeOperator (OrderDual L) f) = f at hinv
   exact hle.trans_eq hinv
 
-/-- Theorem 4.9, lower-bound part of the converse for chains: for a chain, order density also forces
-every countable subset to have a lower bound, by applying the upper-bound result to the opposite
-order. -/
+/-- For a totally ordered set `L`, order density also forces every countable subset to have a
+lower bound. -/
 theorem countable_bddBelow_of_orderDense_FVL {L : Type u} [LinearOrder L] [Nonempty L]
     (hd : (FVL L).IsOrderDense) (A : Set L) (hA : A.Countable) : BddBelow A :=
   countable_bddAbove_of_orderDense_FVL (L := OrderDual L) (orderDense_FVL_opposite hd) A hA
