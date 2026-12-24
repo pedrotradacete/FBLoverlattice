@@ -40,17 +40,17 @@ Status meanings:
   a lattice isomorphism with forward bound one and inverse bound two, and passes
   the same strict axiom audit.
 
-The current audit `lake env lean scripts/AuditProofs.lean` checks all 761
+The current audit `lake env lean scripts/AuditProofs.lean` checks all 762
 elaborated project declarations, including private and generated declarations,
 and passes with no unfinished dependencies or custom axioms. The powerset
 restriction isometry continues to use the separately proved finite-retraction
 norm formula.
 
 The documentation and BanLat reuse pass preserves all declaration headers.
-All 442 explicit declarations, including three local instances omitted by the
+All 443 explicit declarations, including three local instances omitted by the
 earlier inventory, now have explanatory doc-comments. The source audit
 `python3 scripts/audit_docstrings.py` and a Lean environment check both confirm
-442 documented declarations. Principal-gauge completeness now uses BanLat's
+443 documented declarations. Principal-gauge completeness now uses BanLat's
 uniform-completeness theorem, with the zero and modulus reductions preserving
 the original generality. Other simplifications reuse library inclusions,
 composition laws and the existing generator-extensionality theorem. Details
@@ -161,36 +161,36 @@ not additional obligations.
 | Declaration | Original holes | Current module | Status |
 | --- | ---: | --- | --- |
 | `dualMap`<br>Fields: dual lattice laws and bound | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L37) | Proved |
-| `induced_isVecLatHom` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L48) | Proved |
-| `induced_delta` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L57) | Proved |
-| `norm_induced_le_one` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L61) | Proved |
-| `induced_repr` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L66) | Proved |
-| `induced_comp` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L79) | Proved |
-| `induced_id` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L88) | Proved |
-| `induced_surjective` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L96) | Proved |
-| `injective_of_induced_injective` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L140) | Proved |
-| `intervalSublattice`<br>Fields: `supClosed'`, `infClosed'` | 2 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L151) | Proved |
-| `intervalNonempty` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L157) | Proved |
-| `intervalRetraction`<br>Fields: `toFun` membership, `map_sup'`, `map_inf'` | 3 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L169) | Proved |
-| `interval_retract` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L182) | Proved |
-| `interval_induced_isometry` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L193) | Proved |
-| `induced_surjective_iff_image` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L234) | Proved |
-| `imageBoundaryMap`<br>Fields: boundary membership proof | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L262) | Proved |
-| `induced_surjective_iff_boundary_injective` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L271) | Proved |
-| `phi_lattice` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L329) | Proved |
-| `abs_phi_le_norm` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L339) | Proved |
-| `phi_homogeneous` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L352) | Proved |
-| `repr_eq_comp_phi` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L359) | Proved |
-| `continuous_phi` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L372) | Proved |
-| `phi_injective_of_denseRange` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L376) | Proved |
-| `equiv_operator_norm_le_one` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L390) | Proved |
-| `phiOfEquiv_bijective` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L415) | Proved |
-| `phiOfEquiv_inverse` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L422) | Proved |
-| `phi_finite_sum_bound` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L429) | Proved |
+| `induced_isVecLatHom` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L49) | Proved |
+| `induced_delta` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L58) | Proved |
+| `norm_induced_le_one` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L62) | Proved |
+| `induced_repr` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L69) | Proved |
+| `induced_comp` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L82) | Proved |
+| `induced_id` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L91) | Proved |
+| `induced_surjective` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L99) | Proved |
+| `injective_of_induced_injective` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L143) | Proved |
+| `intervalSublattice`<br>Fields: `supClosed'`, `infClosed'` | 2 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L154) | Proved |
+| `intervalNonempty` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L160) | Proved |
+| `intervalRetraction`<br>Fields: `toFun` membership, `map_sup'`, `map_inf'` | 3 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L172) | Proved |
+| `interval_retract` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L185) | Proved |
+| `interval_induced_isometry` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L196) | Proved |
+| `induced_surjective_iff_image` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L237) | Proved |
+| `imageBoundaryMap`<br>Fields: boundary membership proof | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L265) | Proved |
+| `induced_surjective_iff_boundary_injective` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L274) | Proved |
+| `phi_lattice` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L331) | Proved |
+| `abs_phi_le_norm` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L341) | Proved |
+| `phi_homogeneous` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L354) | Proved |
+| `repr_eq_comp_phi` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L361) | Proved |
+| `continuous_phi` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L374) | Proved |
+| `phi_injective_of_denseRange` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L380) | Proved |
+| `equiv_operator_norm_le_one` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L395) | Proved |
+| `phiOfEquiv_bijective` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L420) | Proved |
+| `phiOfEquiv_inverse` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L427) | Proved |
+| `phi_finite_sum_bound` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L434) | Proved |
 | `oppositeDual`<br>Fields: `toFun` membership, `invFun` membership, `left_inv`, `right_inv` | 4 | [Operators.Opposite](../FBLOverLattice/Operators/Opposite.lean#L11) | Proved |
 | `oppositeDual_apply` | 1 | [Operators.Opposite](../FBLOverLattice/Operators/Opposite.lean#L25) | Proved |
 | `exists_opposite_isometry` | 1 | [Operators.Opposite](../FBLOverLattice/Operators/Opposite.lean#L90) | Proved |
-| `isometry_of_orderIso` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L454) | Proved |
+| `isometry_of_orderIso` | 1 | [Operators.Basic](../FBLOverLattice/Operators/Basic.lean#L459) | Proved |
 
 ## Originally `Examples.lean`
 

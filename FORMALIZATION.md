@@ -14,14 +14,14 @@ dependencies**. Of the original 154 obligations, **152 are proved with their
 original statements**. The two remaining exact representation claims were
 explicitly replaced, as authorized by the user, and both corrected statements
 are now proved. This is not a proof of the removed general norm identity.
-The current library has 442 explicit declarations, including 301 theorems
+The current library has 443 explicit declarations, including 302 theorems
 and three local instances previously omitted by the source inventory.
 Corollary 3.3 uses the author's clarified strong Nakano property: a uniform
 constant controls the norm of an upper bound for each directed positive family.
 
 ## Module layout
 
-The 43 mathematical modules are grouped by topic under `FBLOverLattice/`.
+The 44 mathematical modules are grouped by topic under `FBLOverLattice/`.
 `import FBLOverLattice` loads the complete library. For a focused import, use
 the topic-qualified module name, for example
 `import FBLOverLattice.Representation.NormEquivalence` or
@@ -35,7 +35,7 @@ the topic-qualified module name, for example
 | [Norms](FBLOverLattice/Norms) | 11 | Scalar norm detection, exact norms for finite lattices and chains, finite retractions and canonical reduction; the five cube modules are in `Norms/Cube/` |
 | [Order](FBLOverLattice/Order) | 7 | Principal ideals, strong units, Nakano property, quasi-interior points, bands and dual paths |
 | [Density](FBLOverLattice/Density) | 6 | Density character, order density, bounded supports and lattice approximation |
-| [Operators](FBLOverLattice/Operators) | 3 | Induced and general operators, opposite lattices and canonical-image projections |
+| [Operators](FBLOverLattice/Operators) | 4 | Induced and general operators, Tietze extension, opposite lattices and canonical-image projections |
 | [Examples](FBLOverLattice/Examples) | 1 | Powerset, adjoined-bottom, diamond and five-point examples |
 | [Results](FBLOverLattice/Results) | 2 | Collected statements of Sections 3–6 and further assertions used by the paper |
 
@@ -48,10 +48,10 @@ relative paths so modules such as `Construction/Basic.lean` and
 
 ## Documentation and BanLat reuse
 
-All **442 explicit declarations** have explanatory `/-- ... -/` doc-comments,
+All **443 explicit declarations** have explanatory `/-- ... -/` doc-comments,
 including private helpers and anonymous/local instances. This pass added 197
 missing comments and expanded comments that previously only cited a numbered
-result. Lean's elaborated environment also contains 442 attached project
+result. Lean's elaborated environment also contains 443 attached project
 docstrings. `python3 scripts/audit_docstrings.py` checks source coverage and
 fails on missing or empty declaration comments. Compiler-generated declarations
 and local proof terms are not separate documentation targets.
@@ -77,8 +77,9 @@ from the ambient subtype topology. The lattice-specific quotient, bounded
 character space, admissible-family norm and comparison proofs remain necessary:
 BanLat's free object over a normed vector space does not directly replace these
 constructions. In particular, no general exact norm identity is reintroduced.
-All declaration headers were compared with the preceding commit and are unchanged;
-dependency pins and mathematical definitions are unchanged as well.
+The operator lemmas assume nonemptiness only where needed. The compact-space
+extension step for Remark 7.4 lives in [Operators/Tietze.lean](FBLOverLattice/Operators/Tietze.lean),
+which imports Mathlib's Tietze theorem using Lean's module system.
 
 ## Phase II proof register
 
@@ -91,7 +92,7 @@ dependency pins and mathematical definitions are unchanged as well.
 | `Density/StoneWeierstrass.lean` | Checked, no source holes | Mathlib finite-cover lattice approximation argument specialized to one target |
 | `Representation/NormEquivalence.lean` | Complete for the corrected statement | `norm_equiv_freeNorm` proves `freeNorm (repr f) ≤ ‖f‖ ≤ 2 * freeNorm (repr f)` from the independent uniform-norm estimate and single-character admissibility |
 | `Representation/FunctionModel.lean` | Complete for the corrected statement | `exists_functionModel_isomorphism` gives the canonical `VecLatEquiv`, contractive forward and bounded by two in reverse; closed range follows from the lower norm bound |
-| `Operators/Basic.lean`, `Operators/Opposite.lean` | Complete and axiom-audited | Induced quotient maps, clamping, opposite isometry, Phi identities, boundary criterion via Tietze extension |
+| `Operators/Basic.lean`, `Operators/Opposite.lean`, `Operators/Tietze.lean` | Complete and axiom-audited | Induced quotient maps, clamping, opposite isometry, Phi identities, boundary criterion via Tietze extension |
 | `Results/Structure.lean` | Complete and axiom-audited | All numbered structural statements proved, including the clarified Corollary 3.3 |
 | `Examples/Paper.lean` | Complete and axiom-audited | Restriction norm comparison, singleton-interval separability, cardinal bounds, explicit diamond kernel and five-point order obstruction |
 | `Results/Auxiliary.lean` | Complete | Canonical-image isometry, interval projection assertions and all supporting statements proved or moved upstream |
@@ -435,6 +436,8 @@ was checked by Lean compilation. Imported theorems need not be reproved.
 | `IsOrderDense`, `VectorSublattice.IsOrderDense` | `BanLat/OrderDense.lean` | Exact positive-element formulation; 4.7 also has a separate `IsLUB` statement |
 | `TopologicalSpace.densityCharacter` | `BanLat/Preliminaries/DensityCharacter.lean` | Exact least-cardinality-of-dense-subset definition |
 | `ProjectionBand` | `BanLat/Substructures/Band/BandProjection/Basic.lean` | Exact band decomposition notion |
+| `sigmaConditionallyCompleteLatticeOfPosCountableSet` | `BanLat/OrderComplete.lean` | In Corollary 5.5(1), the assumed countable suprema give a local `SigmaConditionallyCompleteLattice` structure on the existing order. |
+| `HasPrincipalProjectionProperty.of_isSigmaOrderComplete`, `HasPrincipalProjectionProperty.exists_projectionBand` | `BanLat/Substructures/Band/BandProjection/PPP.lean` | Under that assumption every principal band is a projection band, contradicting Theorem 5.4 for the proper nonzero band generated by one of two disjoint positive elements. |
 | `IsOrderContinuousNorm` | `BanLat/OrderContinuous/Basic.lean` | Net-based order continuity on the inherited norm |
 | `IsVLAtom` | `BanLat/Atom.lean` | Exact vector-lattice atom notion |
 | `AMSpace`, Banach lattice structure on `C(K,ℝ)` | `BanLat/AMSpace/Basic.lean`, `BanLat/Examples/CofK/Basic.lean` | Uniform-norm model and bounded endpoint representation |
@@ -486,26 +489,25 @@ python3 scripts/inventory_phase1.py --write-report
 rg -n --hidden --glob '*.lean' --glob '!.lake/**' --glob '!.git/**' --glob '!scripts/Audit*.lean' '\b(sorry|admit)\b|sorryAx' .
 ```
 
-- `lake build`: **passed**, exit 0, 3469 jobs. The root import graph covers
-  all 43 library modules and the umbrella module. No proof-placeholder
-  warning remains. Existing module-migration and style warnings are unchanged.
+- `lake build` passed all 3470 jobs. The root import graph covers all 44 library
+  modules and the umbrella module. `Operators/Basic.lean` also passes with
+  `-DwarningAsError=true`. Other modules still issue import and style warnings.
 - Module reorganization: **passed**; all 43 moved module bodies match the
   pre-move snapshot after removing import lines. Every project import resolves
   to a source file, the graph is acyclic, and all documentation links and
   declaration line anchors resolve at their new locations.
-- Strict axiom audit: **passed**, exit 0, for **all 761 elaborated project
+- Strict axiom audit: **passed**, exit 0, for **all 762 elaborated project
   declarations**, including private and compiler-generated declarations.
   Both corrected principal results use only `propext`, `Classical.choice`,
   and `Quot.sound`. No project-specific axiom, unfinished transitive proof,
   or synthetic error-recovery term was found.
-- Documentation audit: **passed**, exit 0; **442/442 explicit declarations**
-  have nonempty doc-comments. A separate Lean environment check confirmed 442
-  attached docstrings, and all declaration headers match the preceding commit.
-- Source inventory: **passed**, exit 0; 442 explicit declarations, including
-  301 theorems, with **zero source placeholders** and no remaining construction
+- The documentation audit passed for **443/443 explicit declarations**.
+  A separate Lean environment check confirmed 443 attached docstrings.
+- The source inventory found 443 explicit declarations, including
+  302 theorems, with **zero source placeholders** and no remaining construction
   proof fields. Source counts include new supporting lemmas and are distinct
-  from the original-obligation counts. The three local instances in `BasicProofs`
-  are now included; no mathematical declarations were added in this documentation pass.
+  from the original-obligation counts. The inventory includes the three local
+  instances in `BasicProofs`.
 - Placeholder search: **passed**, exit 1 with no matches. The audit scripts are excluded only
   because they contain the names of forbidden axioms as detection code;
   all mathematical Lean sources, including untracked modules, are included.

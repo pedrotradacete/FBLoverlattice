@@ -1,6 +1,6 @@
 import FBLOverLattice.Results.Structure
 import FBLOverLattice.Operators.Opposite
-import Mathlib.Topology.TietzeExtension
+import FBLOverLattice.Operators.Tietze
 
 /-! # Induced and general operators, Sections 7 and 8 -/
 
@@ -10,7 +10,7 @@ open scoped BigOperators
 universe u v w
 namespace FBLOverLattice
 
-/-- Composition preserves the lattice structure of continuous linear maps. -/
+/-- Composition of vector lattice homomorphisms is a vector lattice homomorphism. -/
 theorem continuousLinearMap_comp_isVecLatHom
     {X : Type*} {Y : Type*} {Z : Type*}
     [NormedAddCommGroup X] [Lattice X] [IsOrderedAddMonoid X] [BanachLattice X]
@@ -21,7 +21,7 @@ theorem continuousLinearMap_comp_isVecLatHom
     IsVecLatHom (S.comp T : X → Z) :=
   ((VecLatHom.ofIsVecLatHom S hS).comp (VecLatHom.ofIsVecLatHom T hT)).isVecLatHom
 
-/-- Continuous lattice homomorphisms are determined by the free generators. -/
+/-- Vector lattice homomorphisms on `FBL L` are determined by the free generators. -/
 theorem continuousLinearMap_ext_delta {L : Type u} [Lattice L] [Nonempty L]
     {X : Type v} [NormedAddCommGroup X] [Lattice X] [IsOrderedAddMonoid X]
     [BanachLattice X] (S T : FBL L →L[ℝ] X)
@@ -31,38 +31,45 @@ theorem continuousLinearMap_ext_delta {L : Type u} [Lattice L] [Nonempty L]
 
 section Induced
 variable {L : Type u} {M : Type v} {N : Type w}
-  [Lattice L] [Lattice M] [Lattice N] [Nonempty L] [Nonempty M] [Nonempty N]
+  [Lattice L] [Lattice M] [Lattice N] [Nonempty L]
 
-/-- Theorem 7.1: pullback of scalar lattice homomorphisms. -/
+/-- Pullback of scalar lattice homomorphisms for `T : LatticeHom L M` and `φ : Dual M`, `φ ∘ T : Dual L`. -/
 def dualMap (T : LatticeHom L M) (φ : Dual M) : Dual L :=
   ⟨fun x => φ.val (T x), by
     exact ⟨fun x y => by dsimp; rw [map_sup, φ.property.1],
       fun x y => by dsimp; rw [map_inf, φ.property.2.1], fun x => φ.property.2.2 (T x)⟩⟩
 
-/-- Induced operator in Theorem 7.1: the induced extension, defined using the universal property. -/
+/-- The induced extension of `T : LatticeHom L M` to a vector lattice homomorphism from `FBL L`
+to `FBL M`, defined using the universal property. -/
 def induced (T : LatticeHom L M) : FBL L →L[ℝ] FBL M :=
   lift (delta.comp T) ⟨1, fun x => norm_delta_le_one (T x)⟩
 
-/-- Lattice-homomorphism property of the operator in Theorem 7.1: the induced map preserves vector
-lattice operations. -/
+/-- The induced extension of `T : LatticeHom L M` is indeed a vector lattice homomorphism from `FBL L`
+to `FBL M`. -/
 theorem induced_isVecLatHom (T : LatticeHom L M) :
     IsVecLatHom (induced T : FBL L → FBL M) :=
   lift_isVecLatHom _ _
 
-/-- The induced map bundled using BanLat's vector lattice homomorphism. -/
+/-- The induced map extending `T : LatticeHom L M` to a map from `FBL L`
+to `FBL M`bundled as a vector lattice homomorphism. -/
 def inducedHom (T : LatticeHom L M) : VecLatHom (FBL L) (FBL M) :=
   VecLatHom.ofIsVecLatHom (induced T) (induced_isVecLatHom T)
 
-/-- Generator identity in the proof of Theorem 7.1: agreement on generators. -/
+/-- The induced extension of `T : LatticeHom L M` to a vector lattice homomorphism from `FBL L`
+to `FBL M` agrees with the original map on generators. -/
 theorem induced_delta (T : LatticeHom L M) (x : L) :
     induced T (delta x) = delta (T x) := lift_delta _ _ x
 
-/-- Section 7.1: the induced map is contractive. -/
+/-- The induced extension of `T : LatticeHom L M` to a vector lattice homomorphism from `FBL L`
+to `FBL M` is contractive. -/
 theorem norm_induced_le_one (T : LatticeHom L M) : ‖induced T‖ ≤ 1 := by
   exact (norm_lift _ _).trans_le (ciSup_le fun x => norm_delta_le_one (T x))
 
-/-- Theorem 7.1: the induced operator acts on represented functions by
-precomposition with the pullback of scalar characters along the original lattice map. -/
+variable [Nonempty M]
+
+/-- The induced extension of `T : LatticeHom L M` to a vector lattice homomorphism from `FBL L`
+to `FBL M` acts on functions by precomposition with the pullback of scalar lattice homomorphisms
+along the original lattice map. -/
 theorem induced_repr (T : LatticeHom L M) (f : FBL L) (φ : Dual M) :
     repr (induced T f) φ = repr f (dualMap T φ) := by
   have h : (evalCLM φ).comp (induced T) = evalCLM (dualMap T φ) := by
@@ -75,7 +82,8 @@ theorem induced_repr (T : LatticeHom L M) (f : FBL L) (φ : Dual M) :
     rfl
   exact congrArg (fun S : FBL L →L[ℝ] ℝ => S f) h
 
-/-- The functorial identity used for the retraction in Theorem 4.9. -/
+/-- The induced extension to a vector lattice homomorphism between free Banach lattices of a
+composition of lattice homomorphisms is the composition of the induced extensions. -/
 theorem induced_comp (T : LatticeHom L M) (S : LatticeHom M N) :
     induced (S.comp T) = (induced S).comp (induced T) := by
   apply continuousLinearMap_ext_delta _ _ (induced_isVecLatHom _)
@@ -84,22 +92,21 @@ theorem induced_comp (T : LatticeHom L M) (S : LatticeHom M N) :
   simp only [ContinuousLinearMap.comp_apply, induced_delta]
   rfl
 
-/-- The identity law used for the retraction in Theorem 4.9. -/
+/-- The induced extension of the identity on `L` is the identity on `FBL L`. -/
 theorem induced_id : induced (LatticeHom.id L) = ContinuousLinearMap.id ℝ (FBL L) := by
   apply continuousLinearMap_ext_delta _ _ (induced_isVecLatHom _) VecLatHom.id.isVecLatHom
   intro x
   exact induced_delta _ x
 
-/-- Theorem 7.3 (`thm:onto`): a surjective lattice homomorphism induces a
-surjective operator between the free Banach lattices. The quotient proof works
-without distributivity assumptions. -/
+/-- A surjective lattice homomorphism induces a
+surjective vector lattice homomorphism between the free Banach lattices. -/
 theorem induced_surjective (T : LatticeHom L M) (hT : Function.Surjective T) :
     Function.Surjective (induced T) := by
   classical
   let J := OrderIdeal.ofKerVecLatHom (inducedHom T)
   have hJ : IsClosed (J : Set (FBL L)) := (induced T).isClosed_ker
-  letI : NormedAddCommGroup (FBL L ⧸ J.toSubmodule) := J.quotientNormedAddCommGroup hJ
-  letI : BanachLattice (FBL L ⧸ J.toSubmodule) := J.quotientBanachLattice hJ
+  let : NormedAddCommGroup (FBL L ⧸ J.toSubmodule) := J.quotientNormedAddCommGroup hJ
+  let : BanachLattice (FBL L ⧸ J.toSubmodule) := J.quotientBanachLattice hJ
   let Q := J.mkQVecLatHom
   let S := J.liftQVecLatHom (inducedHom T) le_rfl
   have hS : Function.Injective S := by
@@ -136,7 +143,8 @@ theorem induced_surjective (T : LatticeHom L M) (hT : Function.Surjective T) :
 
 end Induced
 
-/-- Remark 7.2: injectivity descends to the lattice map. -/
+/-- If the induced map by a lattice homomorphism is injective between free Banach lattices,
+then the lattice homomorphism is injective. -/
 theorem injective_of_induced_injective {L : Type u} {M : Type v}
     [DistribLattice L] [DistribLattice M] [Nonempty L] [Nonempty M]
     (T : LatticeHom L M) (h : Function.Injective (induced T)) :
@@ -146,26 +154,24 @@ theorem injective_of_induced_injective {L : Type u} {M : Type v}
   apply h
   rw [induced_delta, induced_delta, hxy]
 
-/-- Interval used in the proof of Theorem 4.9: the lattice interval, with its inherited lattice
-operations. -/
+/-- The lattice interval of all elements of `L` between `a` and `b` as a sublattice of `L`. -/
 def intervalSublattice {L : Type u} [Lattice L] (a b : L) : Sublattice L where
   carrier := Set.Icc a b
   supClosed' := fun _ hx _ hy => ⟨hx.1.trans le_sup_left, sup_le hx.2 hy.2⟩
   infClosed' := fun _ hx _ hy => ⟨le_inf hx.1 hy.1, inf_le_left.trans hx.2⟩
 
-/-- The interval used in Theorem 4.9 is nonempty. -/
+/-- If `a ≤ b`, then the lattice interval `[a, b]` in `L` is nonempty. -/
 theorem intervalNonempty {L : Type u} [Lattice L] (a b : L) (h : a ≤ b) :
     Nonempty (intervalSublattice a b) := ⟨⟨a, le_rfl, h⟩⟩
 
-/-- Inclusion constructed in the proof of Theorem 4.9: inclusion of a lattice interval. -/
+/-- The inclusion of a lattice interval `[a, b]` in `L` as a lattice homomorphism. -/
 def intervalInclusion {L : Type u} [Lattice L] (a b : L) :
     LatticeHom (intervalSublattice a b) L where
   toFun := Subtype.val
   map_sup' := by intros; rfl
   map_inf' := by intros; rfl
 
-/-- Retraction constructed in the proof of Theorem 4.9: the explicit clamping retraction onto a
-lattice interval. -/
+/-- The explicit map from `L` onto the lattice interval `[a, b]` mapping `x` to `a ⊔ (x ⊓ b)`. -/
 def intervalRetraction {L : Type u} [DistribLattice L] (a b : L) (h : a ≤ b) :
     LatticeHom L (intervalSublattice a b) where
   toFun x := ⟨a ⊔ (x ⊓ b), le_sup_left, sup_le h inf_le_right⟩
@@ -178,7 +184,7 @@ def intervalRetraction {L : Type u} [DistribLattice L] (a b : L) (h : a ≤ b) :
     change a ⊔ ((x ⊓ y) ⊓ b) = (a ⊔ (x ⊓ b)) ⊓ (a ⊔ (y ⊓ b))
     simp only [← sup_inf_left, inf_assoc, inf_left_comm, inf_idem]
 
-/-- Retraction identity in the proof of Theorem 4.9: the lattice interval is a retract. -/
+/-- The lattice interval `[a, b]` is a lattice retract of `L`. -/
 theorem interval_retract {L : Type u} [DistribLattice L] (a b : L) (h : a ≤ b) :
     (intervalRetraction a b h).comp (intervalInclusion a b) =
       LatticeHom.id (intervalSublattice a b) := by
@@ -188,13 +194,13 @@ theorem interval_retract {L : Type u} [DistribLattice L] (a b : L) (h : a ≤ b)
   exact (congrArg (fun z => a ⊔ z) (inf_eq_left.mpr x.property.2)).trans
     (sup_eq_right.mpr x.property.1)
 
-/-- Isometric embedding used in the proof of Theorem 4.9: the induced interval inclusion is an
+/-- The vector lattice homomorphism between the free Banach lattices induced by the interval inclusion is an
 isometry. -/
 theorem interval_induced_isometry {L : Type u} [DistribLattice L] [Nonempty L]
     (a b : L) (h : a ≤ b) :
-    letI : Nonempty (intervalSublattice a b) := intervalNonempty a b h
+    let : Nonempty (intervalSublattice a b) := intervalNonempty a b h
     Isometry (induced (intervalInclusion a b)) := by
-  letI : Nonempty (intervalSublattice a b) := intervalNonempty a b h
+  let : Nonempty (intervalSublattice a b) := intervalNonempty a b h
   have hinv : (induced (intervalRetraction a b h)).comp (induced (intervalInclusion a b)) =
       ContinuousLinearMap.id ℝ (FBL (intervalSublattice a b)) := by
     rw [← induced_comp, interval_retract, induced_id]
@@ -212,7 +218,7 @@ theorem interval_induced_isometry {L : Type u} [DistribLattice L] [Nonempty L]
         simpa only [one_mul] using (induced (intervalRetraction a b h)).le_of_opNorm_le
           (norm_induced_le_one _) _
 
-/-- Image lattice used in Remark 7.4: the image sublattice of a lattice homomorphism. -/
+/-- The image sublattice of a lattice homomorphism. -/
 def imageSublattice {L : Type u} {M : Type v} [Lattice L] [Lattice M]
     (T : LatticeHom L M) : Sublattice M := Sublattice.LatticeHom.range T
 
@@ -222,15 +228,15 @@ instance imageNonempty {L : Type u} {M : Type v} [Lattice L] [Lattice M]
   obtain ⟨x⟩ := ‹Nonempty L›
   exact ⟨⟨T x, x, rfl⟩⟩
 
-/-- Remark 7.4: the inclusion of the image lattice. -/
+/-- The inclusion of the image sublattice is a lattice homomorphism. -/
 def imageInclusion {L : Type u} {M : Type v} [Lattice L] [Lattice M]
     (T : LatticeHom L M) : LatticeHom (imageSublattice T) M where
   toFun := Subtype.val
   map_sup' := by intros; rfl
   map_inf' := by intros; rfl
 
-/-- Remark 7.4: surjectivity of the induced operator depends only on the
-image sublattice, since the map onto that image already induces a surjection. -/
+/-- Surjectivity of the induced vector lattice homomorphism depends only on the
+image sublattice. -/
 theorem induced_surjective_iff_image {L : Type u} {M : Type v}
     [DistribLattice L] [DistribLattice M] [Nonempty L] [Nonempty M]
     (T : LatticeHom L M) : Function.Surjective (induced T) ↔
@@ -258,16 +264,17 @@ theorem induced_surjective_iff_image {L : Type u} {M : Type v}
     obtain ⟨x, hx⟩ := induced_surjective Q hQ z
     exact ⟨x, by change induced (imageInclusion T) (induced Q x) = y; rw [hx, hz]⟩
 
-/-- Remark 7.4: restriction between the endpoint boundary spaces. -/
+/-- Given a lattice homomorphism `T` from `L` to `M`, the map restricting an element of `Dual M` to
+the image of `T` by precomposing it with `imageInclusion T`. -/
 def imageBoundaryMap {L : Type u} {M : Type v} [Lattice L] [Lattice M]
     [Nonempty L] [Nonempty M] (T : LatticeHom L M)
     (a b : imageSublattice T) : Boundary a.val b.val → Boundary a b :=
   fun φ => ⟨dualMap (imageInclusion T) φ.val, φ.property⟩
 
 set_option maxHeartbeats 800000 in
-/-- Remark 7.4 (`rem:onto-general`): when the image contains both endpoints
-of the target lattice, the induced operator is onto exactly when restriction
-of characters to the image is injective on the normalized boundary. -/
+/-- When the image of a lattice homomorphism `T : L → M` contains both endpoints
+of the target lattice, the induced vector lattice homomorphism is onto exactly when restriction
+of elements of `Dual M` to the image is injective on the normalized boundary. -/
 theorem induced_surjective_iff_boundary_injective {L : Type u} {M : Type v}
     [DistribLattice L] [DistribLattice M] [Nonempty L] [Nonempty M]
     (T : LatticeHom L M) (a b : imageSublattice T)
@@ -292,12 +299,11 @@ theorem induced_surjective_iff_boundary_injective {L : Type u} {M : Type v}
       apply Continuous.subtype_mk
       exact continuous_pi fun x => (continuous_apply x.val).comp
         (continuous_subtype_val.comp continuous_subtype_val)
-    have hemb := hc.isClosedEmbedding hinj
     obtain ⟨eM, _, heM⟩ := boundary_representation a.val b.val ha hb
     obtain ⟨eI, _, heI⟩ := boundary_representation a b
       (fun x => ha x.val) (fun x => hb x.val)
     intro f
-    obtain ⟨g, hg⟩ := (eM f).exists_extension hemb
+    obtain ⟨g, hg⟩ := exists_extension_of_compact_injection hc hinj (eM f)
     refine ⟨eI.symm g, ?_⟩
     have hrepr (ζ : Boundary a b) : repr (eI.symm g) ζ.val = g ζ := by
       have he := congrArg (fun k : C(Boundary a b, ℝ) => k ζ) (heI (eI.symm g))
@@ -313,19 +319,19 @@ theorem induced_surjective_iff_boundary_injective {L : Type u} {M : Type v}
     calc
       repr (eI.symm g) (dualMap (imageInclusion T) φ.val) =
           g (imageBoundaryMap T a b φ) := hrepr (imageBoundaryMap T a b φ)
-      _ = eM f φ := congrArg (fun k : C(Boundary a.val b.val, ℝ) => k φ) hg
+      _ = eM f φ := hg φ
       _ = repr f φ.val := congrArg (fun k : C(Boundary a.val b.val, ℝ) => k φ) (heM f)
 
 section General
 variable {L : Type u} {M : Type v}
-  [Lattice L] [Lattice M] [Nonempty L] [Nonempty M]
+  [Lattice L] [Lattice M] [Nonempty M]
 
-/-- Equation (2) (`eq:phi_T`): the map `Phi_T` on scalar lattice homomorphisms studied in
-Proposition 7.6 and Proposition 7.7. -/
+/-- Given a lattice homomorphism `T` from `L` to `M`, the map `Phi_T` on scalar lattice homomorphisms
+`Dual M` given by `Phi_T(φ)(x) = T(delta x)(φ)`. -/
 def phi (T : VecLatHom (FBL L) (FBL M)) (φ : Dual M) (x : L) : ℝ :=
   repr (T (delta x)) φ
 
-/-- Proposition 7.6(1): `Phi_T(φ)` preserves joins and meets. -/
+/-- `Phi_T(φ)` defines a lattice homomorphism from `L` to `ℝ` for every `φ : Dual M`. -/
 theorem phi_lattice (T : VecLatHom (FBL L) (FBL M)) (φ : Dual M) :
     (∀ x y, phi T φ (x ⊔ y) = phi T φ x ⊔ phi T φ y) ∧
     (∀ x y, phi T φ (x ⊓ y) = phi T φ x ⊓ phi T φ y) := by
@@ -335,28 +341,28 @@ theorem phi_lattice (T : VecLatHom (FBL L) (FBL M)) (φ : Dual M) :
   · intro x y
     simp only [phi, map_inf, (repr_isVecLatHom φ).map_inf']
 
-/-- Proposition 7.6(2): the coordinate bound by the operator norm. -/
+/-- `|Phi_T(φ) (x)|` is bounded by the operator norm of `T`. -/
 theorem abs_phi_le_norm (T : VecLatHom (FBL L) (FBL M)) (φ : Dual M) (x : L) :
     |phi T φ x| ≤ ‖T.toContinuousLinearMap‖ := by
   exact (abs_repr_le_norm _ _).trans <| by
     simpa only [mul_one, VecLatHom.toContinuousLinearMap_apply] using T.toContinuousLinearMap.le_of_opNorm_le_of_le
       le_rfl (norm_delta_le_one x)
 
-/-- Proposition 7.6(2): a contraction gives a map into the bounded dual. -/
+/-- When `T` is a contraction, `Phi_T` defines a map from `Dual M` to `Dual L`. -/
 def phiDual (T : VecLatHom (FBL L) (FBL M))
     (hT : ‖T.toContinuousLinearMap‖ ≤ 1) (φ : Dual M) : Dual L :=
   ⟨phi T φ, (phi_lattice T φ).1, (phi_lattice T φ).2,
     fun x => (abs_phi_le_norm T φ x).trans hT⟩
 
-/-- Proposition 7.6(3): positive homogeneity on its partial scaling domain. -/
+/--`Phi_T(φ)` is positively homogeneous on its partial scaling domain. -/
 theorem phi_homogeneous (T : VecLatHom (FBL L) (FBL M))
     (r : ℝ) (hr : 0 ≤ r) (φ ψ : Dual M) (h : ∀ x, ψ.val x = r * φ.val x) :
     ∀ x, phi T ψ x = r * phi T φ x :=
   fun x => repr_homogeneous (T (delta x)) r hr φ ψ h
 
-/-- Proposition 7.6(4): a contractive vector lattice operator acts on
-represented functions by composition with its induced map `phiDual` on characters. -/
-theorem repr_eq_comp_phi (T : VecLatHom (FBL L) (FBL M))
+/-- A contractive vector lattice homomorphism `T`acts on
+represented functions by composition with its induced map `Phi_T`. -/
+theorem repr_eq_comp_phi [Nonempty L] (T : VecLatHom (FBL L) (FBL M))
     (hT : ‖T.toContinuousLinearMap‖ ≤ 1) (f : FBL L) (φ : Dual M) :
     repr (T f) φ = repr f (phiDual T hT φ) := by
   have h : (evalCLM φ).comp T.toContinuousLinearMap = evalCLM (phiDual T hT φ) := by
@@ -367,12 +373,14 @@ theorem repr_eq_comp_phi (T : VecLatHom (FBL L) (FBL M))
     exact (repr_delta x (phiDual T hT φ)).symm
   exact congrArg (fun S : FBL L →L[ℝ] ℝ => S f) h
 
-/-- Proposition 7.7(1): the character transformation associated with a vector
-lattice operator is continuous for the product topology on its scalar coordinates. -/
+/-- The map `Phi_T` associated with a vector lattice homomorphism is continuous for the product
+topology. -/
 theorem continuous_phi (T : VecLatHom (FBL L) (FBL M)) :
     Continuous (phi T) := continuous_pi fun x => continuous_repr (T (delta x))
 
-/-- Proposition 7.7(2): dense range implies injectivity of the dual map. -/
+variable [Nonempty L]
+
+/-- If a vector lattice homomorphism `T` has a dense range, then the map `Phi_T` is injective. -/
 theorem phi_injective_of_denseRange (T : VecLatHom (FBL L) (FBL M))
     (hT : ‖T.toContinuousLinearMap‖ ≤ 1) (hd : DenseRange T) :
     Function.Injective (phi T) := by
@@ -386,7 +394,8 @@ theorem phi_injective_of_denseRange (T : VecLatHom (FBL L) (FBL M))
   funext x
   simpa only [repr_delta] using congrFun heval (delta x)
 
-/-- Operator norm bound needed to restrict the map of an isometry to the dual. -/
+omit [Nonempty L] [Nonempty M] in
+/-- A vector lattice isometry between free Banach lattices defines a contractive linear map. -/
 theorem equiv_operator_norm_le_one (e : BanachLatEquiv (FBL L) (FBL M)) :
     ‖e.toVecLatEquiv.toVecLatHom.toContinuousLinearMap‖ ≤ 1 := by
   apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
@@ -394,13 +403,12 @@ theorem equiv_operator_norm_le_one (e : BanachLatEquiv (FBL L) (FBL M)) :
   change ‖e.toLinearIsometryEquiv f‖ ≤ 1 * ‖f‖
   rw [e.toLinearIsometryEquiv.norm_map, one_mul]
 
-/-- Character map in Proposition 7.7(3): the restriction of `Phi` associated with a lattice
-isometry. -/
+/-- A vector lattice isometry between `FBL L` and `FBL M` induces a map from `Dual M` to `Dual L`. -/
 def phiOfEquiv (e : BanachLatEquiv (FBL L) (FBL M)) : Dual M → Dual L :=
   phiDual e.toVecLatEquiv.toVecLatHom (equiv_operator_norm_le_one e)
 
-/-- Proposition 7.7(3), one inverse identity: the character map of the inverse lattice isometry
-undoes the character map of the original isometry. -/
+/-- A surjective Banach lattice isometry between `FBL L` and `FBL M` and its inverse induce maps between
+`Dual M` and `Dual L` which one is the left inverse of the other. -/
 theorem phiOfEquiv_symm_apply (e : BanachLatEquiv (FBL L) (FBL M)) (φ : Dual M) :
     phiOfEquiv e.symm (phiOfEquiv e φ) = φ := by
   apply Subtype.ext
@@ -411,21 +419,22 @@ theorem phiOfEquiv_symm_apply (e : BanachLatEquiv (FBL L) (FBL M)) (φ : Dual M)
   change repr (e.toLinearIsometryEquiv (e.toLinearIsometryEquiv.symm (delta x))) φ = φ.val x
   rw [e.toLinearIsometryEquiv.apply_symm_apply, repr_delta]
 
-/-- Proposition 7.7(3): bijectivity is on the bounded dual, not on all of `ℝ^L`. -/
+/-- A surjective Banach lattice isometry between `FBL L` and `FBL M` and induces a bijection between
+`Dual M` and `Dual L`. -/
 theorem phiOfEquiv_bijective (e : BanachLatEquiv (FBL L) (FBL M)) :
     Function.Bijective (phiOfEquiv e) := by
   exact ⟨Function.LeftInverse.injective (phiOfEquiv_symm_apply e),
     Function.RightInverse.surjective (phiOfEquiv_symm_apply e.symm)⟩
 
-/-- Proposition 7.7(3): the character transformations of a lattice isometry
-and its inverse are mutually inverse maps on the bounded character spaces. -/
+/-- A surjective Banach lattice isometry between `FBL L` and `FBL M` and its inverse induce maps between
+`Dual M` and `Dual L` which are inverses of each other. -/
 theorem phiOfEquiv_inverse (e : BanachLatEquiv (FBL L) (FBL M)) :
     Function.LeftInverse (phiOfEquiv e.symm) (phiOfEquiv e) ∧
     Function.RightInverse (phiOfEquiv e.symm) (phiOfEquiv e) :=
   ⟨phiOfEquiv_symm_apply e, phiOfEquiv_symm_apply e.symm⟩
 
-/-- Proposition 7.7(4): transforming a finite character family increases its
-coordinatewise absolute-sum bound by at most the operator norm of the lattice homomorphism. -/
+/-- Every vector lattice homomorphism between `FBL L` and `FBL M` induces a map `phi_T` which
+maps finite admissible families in `Dual M` to finite admissible families in `Dual L`. -/
 theorem phi_finite_sum_bound (T : VecLatHom (FBL L) (FBL M))
     (n : ℕ) (φ : Fin n → Dual M) :
     (⨆ y : L, ∑ i, |phi T (φ i) y|) ≤
@@ -450,7 +459,8 @@ theorem phi_finite_sum_bound (T : VecLatHom (FBL L) (FBL M))
 
 end General
 
-/-- Section 8: isomorphic generating lattices have lattice-isometric free lattices. -/
+/-- If two lattices are order isomorphic, the corresponding free lattices are lattice isometric
+via an isometry extending the order isomorphism. -/
 theorem isometry_of_orderIso {L : Type u} {M : Type v} [Lattice L] [Lattice M]
     [Nonempty L] [Nonempty M] (e : L ≃o M) :
     ∃ E : BanachLatEquiv (FBL L) (FBL M), ∀ x, E (delta x) = delta (e x) := by

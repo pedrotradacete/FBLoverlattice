@@ -1,5 +1,5 @@
 import FBLOverLattice.Representation.EndpointBounds
-import BanLat.Substructures.Band.BandProjection.Basic
+import BanLat.Substructures.Band.BandProjection.PPP
 import BanLat.Atom
 import BanLat.OrderContinuous.Basic
 
@@ -124,17 +124,11 @@ include hP
 theorem not_sigmaComplete_of_projectionBands_trivial :
     ¬ (∀ A : Set (FBL L), A.Countable → A.Nonempty → BddAbove A → ∃ x, IsLUB A x) := by
   intro hcomplete
-  obtain ⟨a, b, ha, _, hane, hbne, hd⟩ := exists_disjoint_nonzero_positive (L := L)
-  have hproj : ∃ P : ProjectionBand (FBL L),
-      (P : Set (FBL L)) = (Band.generated ({a} : Set (FBL L)) : Set (FBL L)) := by
-    apply (ProjectionBand.principalBand_projectionBand_iff_isLUB_range ha).mpr
-    intro x _
-    apply hcomplete _ (Set.countable_range _) (Set.range_nonempty _)
-    exact ⟨x, by rintro _ ⟨n, rfl⟩; exact inf_le_left⟩
-  obtain ⟨P, hPB⟩ := hproj
-  have ht := hP P
-  rw [hPB] at ht
-  exact principalBand_not_trivial_of_disjoint hane hbne hd ht
+  let : SigmaConditionallyCompleteLattice (FBL L) :=
+    sigmaConditionallyCompleteLatticeOfPosCountableSet _ (fun {A} _ => hcomplete A)
+  obtain ⟨a, b, _, _, hane, hbne, hd⟩ := exists_disjoint_nonzero_positive (L := L)
+  obtain ⟨P, hPB⟩ := HasPrincipalProjectionProperty.exists_projectionBand a
+  exact principalBand_not_trivial_of_disjoint hane hbne hd (hPB ▸ hP P)
 
 /-- Triviality of all projection bands rules out an order-continuous norm. -/
 theorem not_orderContinuous_of_projectionBands_trivial : ¬ IsOrderContinuousNorm (FBL L) := by
