@@ -1,6 +1,8 @@
 .lake/
+.DS_Store
 
-# Local paper and agent instructions
-/paper.tex
+# Local manuscript, research notes and instructions
+/paper.*
+/local-research/
 /AGENTS_Phase1.md
 /AGENTS_Phase2.md
