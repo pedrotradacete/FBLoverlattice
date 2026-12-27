@@ -44,9 +44,11 @@ For nonempty distributive $L$, the canonical lattice isomorphism onto
 and [norming characters](FBLOverLattice/Norms/LatticeExpressions.lean#L16)
 to bound [finite expressions](FBLOverLattice/Construction/Expressions.lean#L26),
 then [passes to the closure](FBLOverLattice/Representation/Core.lean#L478).
-The [counterexample to Lemma 4.1 of Avilés–Rodríguez Abellán](docs/norm-representation-blocker.md)
-invalidates the cited extension argument. The general norm identity is neither
-proved nor refuted by this formalization.
+
+The proof of Theorem 1.2 in Avilés and Rodríguez Abellán relies on Lemma 4.1.
+That lemma would imply that every finite subset of a distributive lattice is
+fixed pointwise by a lattice endomorphism with finite range. This property can
+fail. The formalization leaves the general norm identity unresolved.
 
 **Exact cases and reductions.**
 
