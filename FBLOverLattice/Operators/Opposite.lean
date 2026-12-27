@@ -62,18 +62,11 @@ gives the identity operator on the original free Banach lattice. -/
 theorem oppositeOperator_inverse (L : Type u) [Lattice L] [Nonempty L] :
     (oppositeOperator (OrderDual L)).comp (oppositeOperator L) =
       ContinuousLinearMap.id ℝ (FBL L) := by
-  apply hom_ext _ _
-    { map_add := map_add _
-      map_smul := map_smul _
-      map_sup' := fun x y => by
-        simp only [ContinuousLinearMap.comp_apply,
-          (oppositeOperator_isVecLatHom L).map_sup',
-          (oppositeOperator_isVecLatHom (OrderDual L)).map_sup']
-      map_inf' := fun x y => by
-        simp only [ContinuousLinearMap.comp_apply,
-          (oppositeOperator_isVecLatHom L).map_inf',
-          (oppositeOperator_isVecLatHom (OrderDual L)).map_inf'] }
-    (VecLatHom.id.isVecLatHom)
+  let S := VecLatHom.ofIsVecLatHom _ (oppositeOperator_isVecLatHom L)
+  let T := VecLatHom.ofIsVecLatHom _ (oppositeOperator_isVecLatHom (OrderDual L))
+  have hcomp : IsVecLatHom ((oppositeOperator (OrderDual L)).comp (oppositeOperator L)) :=
+    (T.comp S).isVecLatHom
+  apply hom_ext _ _ hcomp VecLatHom.id.isVecLatHom
   intro x
   simp only [ContinuousLinearMap.comp_apply, oppositeOperator_delta, map_neg,
     neg_neg]
@@ -90,18 +83,11 @@ theorem exists_opposite_isometry (L : Type u) [Lattice L] [Nonempty L] :
       oppositeOperator L (oppositeOperator (OrderDual L) f) = f :=
     congrArg (fun S : FBL (OrderDual L) →L[ℝ] FBL (OrderDual L) => S f)
       (oppositeOperator_inverse (OrderDual L))
-  have hnorm (f : FBL L) : ‖oppositeOperator L f‖ = ‖f‖ := by
-    apply le_antisymm
-    · exact ((oppositeOperator L).le_opNorm f).trans <| by
-        simpa only [one_mul] using mul_le_mul_of_nonneg_right
-          (norm_oppositeOperator_le_one L) (norm_nonneg f)
-    · calc
-        ‖f‖ = ‖oppositeOperator (OrderDual L) (oppositeOperator L f)‖ := congrArg norm (hinv f).symm
-        _ ≤ ‖oppositeOperator (OrderDual L)‖ * ‖oppositeOperator L f‖ :=
-          (oppositeOperator (OrderDual L)).le_opNorm _
-        _ ≤ ‖oppositeOperator L f‖ := by
-          simpa only [one_mul] using mul_le_mul_of_nonneg_right
-            (norm_oppositeOperator_le_one (OrderDual L)) (norm_nonneg _)
+  have hle (K : Type u) [Lattice K] [Nonempty K] (f : FBL K) : ‖oppositeOperator K f‖ ≤ ‖f‖ :=
+    ((oppositeOperator K).le_of_opNorm_le (norm_oppositeOperator_le_one K) f).trans_eq (one_mul _)
+  have hnorm (f : FBL L) : ‖oppositeOperator L f‖ = ‖f‖ :=
+    le_antisymm (hle L f) ((congrArg norm (hinv f)).symm.trans_le
+      (hle (OrderDual L) (oppositeOperator L f)))
   let e : BanachLatEquiv (FBL L) (FBL (OrderDual L)) :=
     { toLinearEquiv :=
         { toLinearMap := (oppositeOperator L).toLinearMap
@@ -115,18 +101,10 @@ theorem exists_opposite_isometry (L : Type u) [Lattice L] [Nonempty L] :
   intro f φ
   have hmaps : (evalCLM φ).comp (oppositeOperator L) =
       evalCLM ((oppositeDual L).symm φ) := by
-    apply hom_ext _ _
-      { map_add := map_add _
-        map_smul := map_smul _
-        map_sup' := fun x y => by
-          simp only [ContinuousLinearMap.comp_apply,
-            (oppositeOperator_isVecLatHom L).map_sup']
-          exact (repr_isVecLatHom φ).map_sup' _ _
-        map_inf' := fun x y => by
-          simp only [ContinuousLinearMap.comp_apply,
-            (oppositeOperator_isVecLatHom L).map_inf']
-          exact (repr_isVecLatHom φ).map_inf' _ _ }
-      (repr_isVecLatHom _)
+    let ev := VecLatHom.ofIsVecLatHom _ (repr_isVecLatHom φ)
+    let S := VecLatHom.ofIsVecLatHom _ (oppositeOperator_isVecLatHom L)
+    have hcomp : IsVecLatHom ((evalCLM φ).comp (oppositeOperator L)) := (ev.comp S).isVecLatHom
+    apply hom_ext _ _ hcomp (repr_isVecLatHom _)
     intro x
     change evalCLM φ (oppositeOperator L (delta x)) =
       evalCLM ((oppositeDual L).symm φ) (delta x)

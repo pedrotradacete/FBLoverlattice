@@ -9,8 +9,8 @@ noncomputable section
 open scoped BigOperators ENNReal
 namespace FBLOverLattice
 
-/-- Construct a continuous cutoff equal to one on a nonempty set, taking values
-in `[0, 1]` and vanishing outside its open `δ`-neighborhood. -/
+/-- For a nonempty set `S` in a pseudometric space `X`, and `δ > 0`, there is a continuous function
+from `X` to `[0, 1]` that is a equal to one on `S`, and vanishing outside an open `δ`-neighborhood. -/
 private theorem exists_metric_cutoff {X : Type*} [PseudoMetricSpace X]
     (S : Set X) (hS : S.Nonempty) (δ : ℝ) (hδ : 0 < δ) :
     ∃ e : C(X, ℝ), (∀ x, 0 ≤ e x ∧ e x ≤ 1) ∧
@@ -33,15 +33,14 @@ private theorem exists_metric_cutoff {X : Type*} [PseudoMetricSpace X]
       · linarith
     exact (Metric.infDist_lt_iff hS).mp ((div_lt_iff₀ hδ).mp hh |>.trans_eq (one_mul δ))
 
-/-- Choose a boundary direction for every cube point: normalize nonzero points
-and use the constant-one direction at zero. -/
+/-- Choose a boundary direction for every point in the cube `[-1, 1]^L` for finite `L`. -/
 def cubeUnitDirection {L : Type*} [Fintype L] [Nonempty L]
     (ξ : SetCube L) : CubeBoundary L :=
   if hξ : ξ.val = 0 then
     ⟨⟨fun _ => 1, fun _ => by simp⟩, by simp⟩
   else cubeNormalize ξ hξ
 
-/-- Multiplying the chosen unit direction by the radius recovers the original cube point,
+/-- Multiplying the chosen unit direction by the radius recovers the original point in the cube,
 including at zero. -/
 theorem cube_scale_unitDirection {L : Type*} [Fintype L] [Nonempty L]
     (ξ : SetCube L) (x : L) :
@@ -50,18 +49,17 @@ theorem cube_scale_unitDirection {L : Type*} [Fintype L] [Nonempty L]
   · simp [hξ]
   · simpa only [cubeUnitDirection, dite_eq_right hξ] using cubeNormalize_scale ξ hξ x
 
-/-- The part of the finite cube boundary consisting of scalar lattice characters. -/
+/-- The part of the cube boundary consisting of lattice homomorphisms. -/
 def latticeCubeBoundary (L : Type*) [Fintype L] [Lattice L] : Set (CubeBoundary L) :=
   {ξ | ∃ φ : Dual L, dualInCube φ = ξ.val}
 
-/-- The constant-one character supplies a point of the lattice-character boundary. -/
+/-- The constant-one lattice homomorphism is a point of the `latticeCubeBoundary`. -/
 theorem latticeCubeBoundary_nonempty {L : Type*} [Fintype L] [Lattice L] [Nonempty L] :
     (latticeCubeBoundary L).Nonempty := by
   exact ⟨⟨⟨fun _ => 1, fun _ => by simp⟩, by simp⟩,
     constantDual L 1 (by simp), rfl⟩
 
-/-- The chosen unit direction of a lattice character is still a lattice character,
-because nonnegative scaling preserves joins and meets. -/
+/-- The chosen unit direction of a lattice homomorphism is still a lattice homomorphism. -/
 theorem unitDirection_dual_mem {L : Type*} [Fintype L] [Lattice L] [Nonempty L]
     (φ : Dual L) : cubeUnitDirection (dualInCube φ) ∈ latticeCubeBoundary L := by
   by_cases hφ : (dualInCube φ).val = 0
@@ -81,7 +79,9 @@ theorem unitDirection_dual_mem {L : Type*} [Fintype L] [Lattice L] [Nonempty L]
     · simp only [cubeUnitDirection, dite_eq_right hφ]
       rfl
 
-/-- A boundary cutoff controls the full cube norm through nearby lattice characters. -/
+/-- For finite `L`, and `f : FBL L`, the modification of an existing homogeneous extension using
+a cutoff function so that its free norm on the whole cube is controlled by its free norm on the
+lattice homomorphisms. -/
 theorem cube_cutoff_norm_bound {L : Type*} [Fintype L] [Lattice L] [Nonempty L]
     (f : FBL L) (F : C(SetCube L, ℝ)) (hF : CubePositivelyHomogeneous F)
     (hagree : ∀ φ : Dual L, F (dualInCube φ) = repr f φ)
@@ -148,7 +148,8 @@ theorem cube_cutoff_norm_bound {L : Type*} [Fintype L] [Lattice L] [Nonempty L]
     rw [← ENNReal.ofReal_sum_of_nonneg (fun i _ => abs_nonneg (H (ξ i)))]
     exact ENNReal.ofReal_le_ofReal ((Finset.sum_congr rfl (fun i _ => habs i)).le.trans hbound)
 
-/-- Finite-dimensional extensions can have free norm arbitrarily close to the restricted norm. -/
+/-- Fof finite `L`, existence of an extension from the lattice dual to the entire cube with
+arbitrarily small increase in the free norm. -/
 theorem exists_cube_extension_perturbed {L : Type*} [Fintype L] [Lattice L] [Nonempty L]
     (f : FBL L) (δ η : ℝ) (hδ : 0 < δ) (hη : 0 < η) :
     ∃ H : C(SetCube L, ℝ), CubePositivelyHomogeneous H ∧

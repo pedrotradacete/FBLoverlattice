@@ -140,11 +140,9 @@ theorem orderDensityObstruction_properties {L : Type u} [LinearOrder L]
     simp [ζ, ψ, chainDualCombination, chainCutDual, hxi]
   have hgeval (η : Dual L) : repr g η = LLexpr.eval (fun i => η.val (x i)) expr := by
     rw [← hexpr]
-    have he := LLexpr.map_eval (VecLatHom.ofIsVecLatHom _ (repr_isVecLatHom η))
-      (fun i => delta (x i)) expr
-    change repr (LLexpr.eval (fun i => delta (x i)) expr) η =
-      LLexpr.eval (fun i => repr (delta (x i)) η) expr at he
-    simpa only [repr_delta] using he
+    exact (LLexpr.map_eval (VecLatHom.ofIsVecLatHom _ (repr_isVecLatHom η))
+      (fun i => delta (x i)) expr).trans
+        (congrArg (fun y => LLexpr.eval y expr) (funext fun i => repr_delta (x i) η))
   have hgz : 0 < repr g ζ := by
     rw [hgeval, show (fun i => ζ.val (x i)) = (fun i => r * φ.val (x i)) from funext hzx,
       eval_tuple_smul _ _ _ hr.le, ← hgeval]
@@ -199,20 +197,17 @@ theorem countable_bddAbove_of_orderDense_FVL {L : Type u} [LinearOrder L] [Nonem
 to elements of `FVL (OrderDual L)`. -/
 theorem oppositeOperator_mem_FVL {L : Type u} [Lattice L] [Nonempty L]
     (f : FBL L) (hf : f ∈ FVL L) : oppositeOperator L f ∈ FVL (OrderDual L) := by
-  let S := VecLatHom.ofIsVecLatHom (oppositeOperator L) (oppositeOperator_isVecLatHom L)
-  let Y : VectorSublattice (FBL L) :=
-    { toSubmodule := (FVL (OrderDual L)).toSubmodule.comap S.toLinearMap
-      sup_mem' := by
-        intro a b ha hb
-        change S (a ⊔ b) ∈ FVL (OrderDual L)
-        rw [map_sup]
-        exact (FVL (OrderDual L)).sup_mem ha hb }
-  have hgen : FVL L ≤ Y := VectorSublattice.generated_le (by
-    rintro _ ⟨x, rfl⟩
-    change oppositeOperator L (delta x) ∈ FVL (OrderDual L)
+  obtain ⟨n, x, t, ht⟩ := exists_FVL_expression f hf
+  let S := VecLatHom.ofIsVecLatHom _ (oppositeOperator_isVecLatHom L)
+  let Y := FVL (OrderDual L)
+  have hy (i : Fin n) : S (delta (x i)) ∈ Y := by
+    change oppositeOperator L (delta (x i)) ∈ Y
     rw [oppositeOperator_delta]
-    exact (FVL (OrderDual L)).neg_mem (VectorSublattice.subset_generated _ ⟨x, rfl⟩))
-  exact hgen hf
+    exact Y.neg_mem (VectorSublattice.subset_generated _ ⟨_, rfl⟩)
+  let y (i : Fin n) : Y := ⟨S (delta (x i)), hy i⟩
+  have heq : S f = (LLexpr.eval y t).val := (congrArg S ht.symm).trans
+    ((LLexpr.map_eval S _ t).trans (LLexpr.coe_eval_vectorSublattice Y y t).symm)
+  exact heq.symm ▸ (LLexpr.eval y t).property
 
 set_option maxHeartbeats 800000 in
 /-- Order density of the algebraic free lattice is preserved on passing to the opposite lattice. -/

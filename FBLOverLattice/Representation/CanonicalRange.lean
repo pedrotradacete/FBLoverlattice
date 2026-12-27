@@ -45,10 +45,10 @@ theorem exists_canonical_range_equivalence (L : Type*) [Lattice L] [Nonempty L] 
       ∀ x, E (delta x) = delta (canonicalRangeMap L x) := by
   let Q := canonicalRangeMap L
   let T := canonicalRangeInclusion L
-  have hT : IsBoundedMap T := by
-    refine ⟨1, ?_⟩
+  have hTnorm : ∀ y, ‖T y‖ ≤ 1 := by
     rintro ⟨y, x, rfl⟩
     exact norm_delta_le_one x
+  have hT : IsBoundedMap T := ⟨1, hTnorm⟩
   let hQ : IsBoundedMap (delta.comp Q) := ⟨1, fun x => norm_delta_le_one (Q x)⟩
   let S := lift (delta.comp Q) hQ
   let U := lift T hT
@@ -59,29 +59,13 @@ theorem exists_canonical_range_equivalence (L : Type*) [Lattice L] [Nonempty L] 
     refine hom_ext (L := L) _ _ (comp_lat_hom _ _ hU hS) VecLatHom.id.isVecLatHom ?_
     intro x
     exact (congrArg U (hSdelta x)).trans (lift_delta T hT (Q x))
-  have hQsurj : Function.Surjective Q := by
-    rintro ⟨y, x, hx⟩
-    exact ⟨x, Subtype.ext hx⟩
   have hright : S.comp U = ContinuousLinearMap.id ℝ (FBL (CanonicalRange L)) := by
     refine hom_ext (L := CanonicalRange L) _ _ (comp_lat_hom _ _ hS hU) VecLatHom.id.isVecLatHom ?_
-    intro y
-    let x : L := (hQsurj y).choose
-    have hQx : Q x = y := (hQsurj y).choose_spec
-    have hx : delta x = T y := congrArg Subtype.val hQx
-    change S (U (delta y)) = delta y
-    calc
-      S (U (delta y)) = S (T y) := congrArg S (lift_delta T hT y)
-      _ = S (delta x) := congrArg S hx.symm
-      _ = delta (Q x) := hSdelta x
-      _ = delta y := congrArg delta hQx
+    rintro ⟨_, x, rfl⟩
+    exact (congrArg S (lift_delta T hT (Q x))).trans (hSdelta x)
   have hSnorm : ‖S‖ ≤ 1 :=
     (norm_lift _ _).trans_le (ciSup_le fun x => norm_delta_le_one (Q x))
-  have hUnorm : ‖U‖ ≤ 1 := by
-    have hn : ‖U‖ = ⨆ y, ‖T y‖ := norm_lift T hT
-    rw [hn]
-    apply ciSup_le
-    rintro ⟨y, x, rfl⟩
-    exact norm_delta_le_one x
+  have hUnorm : ‖U‖ ≤ 1 := (norm_lift T hT).trans_le (ciSup_le hTnorm)
   let E : BanachLatEquiv (FBL L) (FBL (CanonicalRange L)) := {
     toFun := S
     invFun := U

@@ -1,7 +1,6 @@
 import FBLOverLattice.Operators.Basic
 import FBLOverLattice.Norms.FiniteRetractions
 import FBLOverLattice.Lattice.PowersetRetractions
-import Mathlib.Order.WithBot
 
 /-! # The examples and counterexamples in Sections 4, 7 and 8 -/
 
@@ -12,25 +11,27 @@ open TopologicalSpace
 universe u
 namespace FBLOverLattice
 
-/-- Example 4.4: the open subset on which the singleton generator is larger. -/
+/-- Given an element `γ` of a type `Γ`, let `L` denote the powerset of `Γ`, and define the open
+set `{φ : Dual L | φ (∅) < φ ({γ})}`. -/
 def powersetOpen {Γ : Type u} (γ : Γ) : Set (Dual (Set Γ)) :=
   {φ | φ.val ∅ < φ.val {γ}}
 
-/-- Example 4.4: the norm formula for functions on an arbitrary subset of the dual. -/
+/-- The free norm formula of suprema over admissible families for functions on an arbitrary subset
+of `Dual L`. -/
 def restrictedENorm {L : Type u} [Lattice L] (U : Set (Dual L))
     (f : U → ℝ) : ℝ≥0∞ :=
   ⨆ (n : ℕ) (φ : Fin n → U) (_ : Admissible (fun i => (φ i).val)),
     ∑ i, ENNReal.ofReal |f (φ i)|
 
-/-- Restriction estimate used in Example 4.4: testing only characters in `U` can only decrease the
-admissible-family seminorm. -/
+/-- For `f : Dual L → ℝ`, testing only characters in `U` can only decrease the
+admissible-family free seminorm. -/
 theorem restrictedENorm_le {L : Type u} [Lattice L] (U : Set (Dual L)) (f : Dual L → ℝ) :
     restrictedENorm U (fun φ => f φ.val) ≤ freeENorm f := by
   refine iSup_le fun n => iSup_le fun φ => iSup_le fun hφ => ?_
   exact le_iSup_of_le n (le_iSup_of_le (fun i => (φ i).val) (le_iSup_of_le hφ le_rfl))
 
-/-- Restriction norm identity used in Example 4.4: restriction preserves the full admissible-family
-seminorm when the function vanishes at every omitted character. -/
+/-- For `f : Dual L → ℝ`, and `U` a subset of `Dual L`, such that `∀ φ ∉ U, f φ = 0`, the
+restriction of the free admissible-family seminorm to `U` is equal to the free seminorm. -/
 theorem restrictedENorm_eq_of_zero {L : Type u} [Lattice L]
     (U : Set (Dual L)) (f : Dual L → ℝ) (hzero : ∀ φ ∉ U, f φ = 0) :
     restrictedENorm U (fun φ => f φ.val) = freeENorm f := by
@@ -62,17 +63,16 @@ theorem restrictedENorm_eq_of_zero {L : Type u} [Lattice L]
   rw [hsum]
   exact le_iSup_of_le (Fintype.card S) (le_iSup_of_le ψ (le_iSup_of_le hψ le_rfl))
 
-/-- Example 4.4: the continuous functions with finite restricted free norm.
-Finiteness is explicit because a real norm cannot take the value infinity. -/
+/-- The continuous functions on `U`, a subset of `Dual L`, with finite restricted free norm. -/
 def RestrictedContinuous {L : Type u} [Lattice L] (U : Set (Dual L)) :=
   {f : C(U, ℝ) // restrictedENorm U f ≠ ⊤}
 
-/-- Equip continuous functions on `U` with the real-valued restricted-family
-norm. The subtype records finiteness before converting the extended norm to a real number. -/
+/-- Equip continuous functions on `U` with the real-valued restricted admissible-family
+norm. -/
 instance {L : Type u} [Lattice L] (U : Set (Dual L)) : Norm (RestrictedContinuous U) :=
   ⟨fun f => (restrictedENorm U f.val).toReal⟩
 
-/-- Example 4.4: restriction of a represented free lattice element. -/
+/-- Restriction of `f : FBL L` to a continuous function on `U`. -/
 def restrictTo {L : Type u} [Lattice L] [Nonempty L]
     (U : Set (Dual L)) (f : FBL L) : RestrictedContinuous U :=
   ⟨(asContinuousFunction f).comp ⟨Subtype.val, continuous_subtype_val⟩, by
@@ -81,7 +81,8 @@ def restrictTo {L : Type u} [Lattice L] [Nonempty L]
     exact le_iSup_of_le n (le_iSup_of_le (fun i => (φ i).val)
       (le_iSup_of_le hφ le_rfl))⟩
 
-/-- Example 4.4: restriction preserves the pointwise lattice operations. -/
+/-- Restriction of elements of `FBL L` to continuous function on `U` preserves the pointwise
+lattice operations. -/
 theorem restrictTo_lattice {L : Type u} [Lattice L] [Nonempty L]
     (U : Set (Dual L)) (f g : FBL L) :
     (restrictTo U (f ⊔ g)).val = (restrictTo U f).val ⊔ (restrictTo U g).val ∧
@@ -94,7 +95,8 @@ theorem restrictTo_lattice {L : Type u} [Lattice L] [Nonempty L]
     intro φ
     exact (repr_isVecLatHom φ.val).map_inf' f g
 
-/-- Example 4.4: outside the open set, all interval elements agree at the endpoints. -/
+/-- Outside the open set `{φ : Dual (Set Γ) | φ (∅) < φ ({γ})}`, all elements of `FBL (Set Γ)`
+lying in the interval `[delta ∅, delta {γ}]` agree at the endpoints. -/
 theorem powerset_repr_outside {Γ : Type u} (γ : Γ) (f : FBL (Set Γ))
     (hf : f ∈ Set.Icc (delta ∅) (delta {γ}))
     (φ : Dual (Set Γ)) (hφ : φ ∉ powersetOpen γ) :
@@ -106,7 +108,9 @@ theorem powerset_repr_outside {Γ : Type u} (γ : Γ) (f : FBL (Set Γ))
   simp only [repr_delta] at hlow hhigh
   exact ⟨le_antisymm (hhigh.trans_eq heq.symm) hlow, heq⟩
 
-/-- Example 4.4: the restriction is an isometry on the interval (pairwise distances). -/
+/-- The restriction of elements of `FBL (Set Γ)` to continuous functions on the open set
+`{φ : Dual (Set Γ) | φ (∅) < φ ({γ})}` is an isometry on the interval `[delta ∅, delta {γ}]`
+(pairwise distances). -/
 theorem powerset_restriction_isometry {Γ : Type u} (γ : Γ)
     (f g : FBL (Set Γ)) (hf : f ∈ Set.Icc (delta ∅) (delta {γ}))
     (hg : g ∈ Set.Icc (delta ∅) (delta {γ})) :
@@ -119,7 +123,8 @@ theorem powerset_restriction_isometry {Γ : Type u} (γ : Γ)
   rw [repr_sub, (powerset_repr_outside γ f hf φ hφ).1,
     (powerset_repr_outside γ g hg φ hφ).1, sub_self]
 
-/-- Example 4.4: all restricted generators reduce to the two endpoint functions. -/
+/-- If `A : Set Γ` and `φ` belongs to the open set `{φ : Dual (Set Γ) | φ (∅) < φ ({γ})}` we have
+for all `A`, either `φ.val A = φ.val ∅` (if `γ ∉ A`) or `φ.val A = φ.val {γ}` (if `γ ∈ A`). -/
 theorem powerset_coordinate_dichotomy {Γ : Type u} (γ : Γ) (A : Set Γ)
     (φ : Dual (Set Γ)) (hφ : φ ∈ powersetOpen γ) :
     (γ ∉ A → φ.val A = φ.val ∅) ∧ (γ ∈ A → φ.val A = φ.val {γ}) := by
@@ -143,17 +148,16 @@ theorem powerset_coordinate_dichotomy {Γ : Type u} (γ : Γ) (A : Set Γ)
   · exact (OrderHomClass.monotone (dualHom φ) (Set.subset_univ A)).trans_eq htop
   · exact OrderHomClass.monotone (dualHom φ) (Set.singleton_subset_iff.mpr hA)
 
-/-- Example 4.4 (`ex:separable interval`): the free-lattice order interval
-between the generators of the empty set and a singleton is separable,
+/-- The order interval in `FBL (Set Γ)` given by `[delta (∅ : Set Γ), delta {γ}]` is separable,
 regardless of the cardinality of the underlying set. -/
 theorem powerset_singleton_interval_separable {Γ : Type u} (γ : Γ) :
     SeparableSpace (Set.Icc (delta (∅ : Set Γ)) (delta {γ})) := by
   classical
   let I := intervalSublattice (∅ : Set Γ) {γ}
-  letI : Nonempty I := intervalNonempty _ _ (Set.empty_subset _)
-  haveI : Finite I := ((Set.finite_singleton γ).finite_subsets.subset
+  let : Nonempty I := intervalNonempty _ _ (Set.empty_subset _)
+  have : Finite I := ((Set.finite_singleton γ).finite_subsets.subset
     (fun _ hx => hx.2)).to_subtype
-  haveI : SeparableSpace (FBL I) := (separable_iff_countable I).mpr inferInstance
+  have : SeparableSpace (FBL I) := (separable_iff_countable I).mpr inferInstance
   let i := intervalInclusion (∅ : Set Γ) {γ}
   let r := intervalRetraction (∅ : Set Γ) {γ} (Set.empty_subset _)
   have hδ : delta (∅ : Set Γ) ≤ delta {γ} :=
@@ -191,16 +195,17 @@ theorem powerset_singleton_interval_separable {Γ : Type u} (γ : Γ) :
       rw [← he, min_eq_right (le_max_right _ _), hf]
   exact hFs.denseRange.separableSpace hFc
 
-/-- Remark 4.5: the singleton interval has density exactly aleph-zero. -/
+/-- The order interval in `FBL (Set Γ)` given by `[delta (∅ : Set Γ), delta {γ}]` has density
+character exactly aleph-zero. -/
 theorem powerset_singleton_interval_density {Γ : Type u} (γ : Γ) :
     densityCharacter (Set.Icc (delta (∅ : Set Γ)) (delta {γ})) =
       Cardinal.aleph0 := by
-  haveI := powerset_singleton_interval_separable γ
+  have := powerset_singleton_interval_separable γ
   apply le_antisymm (densityCharacter_le_aleph0 _)
   exact (le_max_left _ _).trans (interval_density_bounds (∅ : Set Γ) {γ}
     (by exact Set.empty_ssubset.mpr (Set.singleton_nonempty γ))).1
 
-/-- Remark 4.5: powerset intervals in the generating lattice have exponential size. -/
+/-- The order interval in `Set Γ` given by `[∅ , A]` has size `2 ^ |A|`. -/
 theorem powerset_interval_cardinality {Γ : Type u} (A : Set Γ) :
     Cardinal.mk (Set.Icc (∅ : Set Γ) A) = 2 ^ Cardinal.mk A := by
   have h : Set.Icc (∅ : Set Γ) A = Set.powerset A := by
@@ -209,24 +214,26 @@ theorem powerset_interval_cardinality {Γ : Type u} (A : Set Γ) :
   rw [h]
   exact Cardinal.mk_powerset A
 
-/-- Remark 4.5: intervals over infinite subsets have uncountable density. -/
+/-- The order interval in `FBL (Set Γ)` given by `[delta (∅ : Set Γ), delta A]` has uncountable
+density character. -/
 theorem powerset_infinite_interval_density {Γ : Type u} (A : Set Γ) (hA : A.Infinite) :
     2 ^ Cardinal.mk A ≤ densityCharacter (Set.Icc (delta (∅ : Set Γ)) (delta A)) ∧
       Cardinal.aleph0 < 2 ^ Cardinal.mk A := by
-  haveI : Infinite A := hA.to_subtype
+  have : Infinite A := hA.to_subtype
   constructor
   · have h := (interval_density_bounds (∅ : Set Γ) A (Set.empty_ssubset.mpr hA.nonempty)).1
     rw [powerset_interval_cardinality] at h
     exact (le_max_right _ _).trans h
   · exact (Cardinal.aleph0_le_mk A).trans_lt (Cardinal.cantor _)
 
-/-- Remark 4.6: the powerset lattice with a new, strictly smaller bottom. -/
+/-- Attach a new bottom to the powerset lattice `Set Γ`. -/
 abbrev AdjoinedPowerset (Γ : Type u) := WithBot (Set Γ)
 
-/-- Remark 4.6: the two endpoints are the new bottom and the old empty set. -/
+/-- The empty set as an element of the adjoined powerset with a new bottom. -/
 def oldBottom (Γ : Type u) : AdjoinedPowerset Γ := (∅ : Set Γ)
 
-/-- Remark 4.6: the explicitly defined scalar homomorphism indexed by `γ`. -/
+/-- Given `γ : Γ`, the scalar homomorphism on the adjoined powerset with values `-1` at the new
+bottom, `1` when `γ ∈ A`, and `0` elsewhere. -/
 def adjoinedCharacter {Γ : Type u} (γ : Γ) : Dual (AdjoinedPowerset Γ) := by
   classical
   exact ⟨fun x => match x with
@@ -240,18 +247,21 @@ def adjoinedCharacter {Γ : Type u} (γ : Γ) : Dual (AdjoinedPowerset Γ) := by
         cases x <;> cases y <;> simp [WithBot.none_eq_bot, WithBot.some_eq_coe,
           ← WithBot.coe_inf] <;> split_ifs <;> simp_all
       · intro x
-        cases x <;> simp <;> split_ifs <;> norm_num⟩
+        cases x <;> simp
+        split_ifs <;> norm_num⟩
 
-/-- Remark 4.6: the separated family inside the free order interval. -/
+/-- The separated family
+`((\delta_{\hat 0}+\delta_{\{\gamma\}}) \vee\delta_{\hat 0})\wedge\delta_{\emptyset}`
+inside `FBL (AdjoinedPowerset Γ)`. -/
 def adjoinedIntervalElement {Γ : Type u} (γ : Γ) : FBL (AdjoinedPowerset Γ) :=
   ((delta (⊥ : AdjoinedPowerset Γ) + delta (↑({γ} : Set Γ) : AdjoinedPowerset Γ)) ⊔
     delta (⊥ : AdjoinedPowerset Γ)) ⊓ delta (oldBottom Γ)
 
-/-- Remark 4.6: the endpoints are strictly ordered. -/
+/-- The new bottom in the adjoined powerset is strictly smaller than the empty set. -/
 theorem adjoined_endpoints_lt (Γ : Type u) : (⊥ : AdjoinedPowerset Γ) < oldBottom Γ :=
   WithBot.bot_lt_coe _
 
-/-- Remark 4.6: the generating interval has precisely two elements. -/
+/-- The interval `[⊥, emptyset]` in `AdjoinedPowerset Γ` has precisely two elements. -/
 theorem adjoined_interval_cardinality (Γ : Type u) :
     Cardinal.mk (Set.Icc (⊥ : AdjoinedPowerset Γ) (oldBottom Γ)) = 2 := by
   have h : Set.Icc (⊥ : AdjoinedPowerset Γ) (oldBottom Γ) = {⊥, oldBottom Γ} := by
@@ -271,21 +281,28 @@ theorem adjoined_interval_cardinality (Γ : Type u) :
   rw [h, Cardinal.mk_insert (by simp [oldBottom])]
   norm_num
 
-/-- Remark 4.6: the displayed functions lie in the specified interval. -/
+/-- The functions
+`((\delta_{\hat 0}+\delta_{\{\gamma\}}) \vee\delta_{\hat 0})\wedge\delta_{\emptyset}`
+ lie in the interval `[delta ⊥, delta (oldBottom Γ)]` in `FBL (AdjoinedPowerset Γ)`. -/
 theorem adjoinedIntervalElement_mem {Γ : Type u} (γ : Γ) :
     adjoinedIntervalElement γ ∈ Set.Icc (delta ⊥) (delta (oldBottom Γ)) :=
   ⟨le_inf le_sup_right (OrderHomClass.monotone delta bot_le), inf_le_right⟩
 
-/-- Remark 4.6: the character indexed by `γ` takes value zero on the
-corresponding interval element and value `-1` on every differently indexed one,
-providing the norm separation estimate. -/
+/-- The lattice homomorphism `adjoinedCharacter γ` takes value zero on
+`((\delta_{\hat 0}+\delta_{\{\gamma\}}) \vee\delta_{\hat 0})\wedge\delta_{\emptyset}`
+and value `-1` on
+`((\delta_{\hat 0}+\delta_{\{\eta\}}) \vee\delta_{\hat 0})\wedge\delta_{\emptyset}`
+for `γ ≠ η`.
+ -/
 theorem adjoinedIntervalElement_values {Γ : Type u} (γ η : Γ) (h : γ ≠ η) :
     repr (adjoinedIntervalElement γ) (adjoinedCharacter γ) = 0 ∧
       repr (adjoinedIntervalElement η) (adjoinedCharacter γ) = -1 := by
   simp only [adjoinedIntervalElement, repr_inf, repr_sup, repr_add, repr_delta]
   simp [adjoinedCharacter, oldBottom, h]
 
-/-- Remark 4.6: one-separatedness of the displayed family. -/
+/-- The family
+`((\delta_{\hat 0}+\delta_{\{\gamma\}}) \vee\delta_{\hat 0})\wedge\delta_{\emptyset}`
+is one-separated in the norm of `FBL(AdjoinedPowerset Γ)`. -/
 theorem adjoinedIntervalElement_separated {Γ : Type u} (γ η : Γ) (h : γ ≠ η) :
     1 ≤ ‖adjoinedIntervalElement γ - adjoinedIntervalElement η‖ := by
   have hbound := abs_repr_le_norm (adjoinedIntervalElement γ - adjoinedIntervalElement η)
@@ -294,7 +311,8 @@ theorem adjoinedIntervalElement_separated {Γ : Type u} (γ η : Γ) (h : γ ≠
     (adjoinedIntervalElement_values γ η h).2] at hbound
   simpa using hbound
 
-/-- Remark 4.6: arbitrarily large density with a fixed two-point lattice interval. -/
+/-- The interval `[delta ⊥, delta (oldBottom Γ)]` in `FBL(AdjoinedPowerset Γ)` has density at
+least `|Γ|`. -/
 theorem adjoined_interval_density (Γ : Type u) [Infinite Γ] :
     Cardinal.mk Γ ≤
       densityCharacter (Set.Icc (delta (⊥ : AdjoinedPowerset Γ)) (delta (oldBottom Γ))) := by
@@ -303,10 +321,10 @@ theorem adjoined_interval_density (Γ : Type u) [Infinite Γ] :
   intro γ η h
   simpa only [Subtype.dist_eq, dist_eq_norm] using adjoinedIntervalElement_separated γ η h
 
-/-- Remark 7.5: a concrete four-point diamond. -/
+/-- The four-point diamond lattice. -/
 abbrev Diamond := Set Bool
 
-/-- Remark 7.5: its three-point chain `∅ < {false} < univ`. -/
+/-- The three-point chain `∅ < {false} < {true, false}`. -/
 def diamondChain : Sublattice Diamond where
   carrier := {A | A = ∅ ∨ A = {false} ∨ A = Set.univ}
   supClosed' := by
@@ -316,16 +334,18 @@ def diamondChain : Sublattice Diamond where
     intro x hx y hy
     rcases hx with rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl <;> simp
 
-/-- The three-element chain inside the diamond contains the empty set. -/
+/-- The three-point chain `∅ < {false} < {true, false}` inside the diamond is non-empty. -/
 instance : Nonempty diamondChain := ⟨⟨∅, Or.inl rfl⟩⟩
 
-/-- Remark 7.5: the proper inclusion of the chain into the diamond. -/
+/-- The inclusion of the three-point chain `∅ < {false} < {true, false}` into the diamond
+lattice as a lattice homomorphism. -/
 def diamondInclusion : LatticeHom diamondChain Diamond where
   toFun := Subtype.val
   map_sup' := by intros; rfl
   map_inf' := by intros; rfl
 
-/-- Remark 7.5: the generating inclusion is not onto. -/
+/-- The inclusion of the three-point chain `∅ < {false} < {true, false}` into the diamond
+lattice is not onto. -/
 theorem diamondInclusion_not_surjective : ¬ Function.Surjective diamondInclusion := by
   intro h
   obtain ⟨⟨A, hA⟩, hAeq⟩ := h {true}
@@ -333,8 +353,8 @@ theorem diamondInclusion_not_surjective : ¬ Function.Surjective diamondInclusio
   rcases hA with rfl | rfl | rfl <;>
     simp [Set.ext_iff, Bool.forall_bool] at hAeq
 
-/-- Every element of the four-element Boolean diamond is empty, one of the two
-singletons, or the whole two-point set. -/
+/-- The elements of the  Boolean diamond are: the empty set, the singleton `{false}`, the singleton
+`{true}`, and the whole set. -/
 theorem diamond_cases (A : Diamond) : A = ∅ ∨ A = {false} ∨ A = {true} ∨ A = Set.univ := by
   by_cases hf : false ∈ A <;> by_cases ht : true ∈ A
   · right; right; right; ext x; cases x <;> simp [hf, ht]
@@ -342,7 +362,7 @@ theorem diamond_cases (A : Diamond) : A = ∅ ∨ A = {false} ∨ A = {true} ∨
   · right; right; left; ext x; cases x <;> simp [hf, ht]
   · left; ext x; cases x <;> simp [hf, ht]
 
-/-- Character identity used in Remark 7.5: a real lattice character on the diamond sends the two
+/-- A scalar lattice homomorphism on the diamond sends the two
 middle elements to values whose sum equals the sum of its endpoint values. -/
 theorem diamond_dual_sum (φ : Dual Diamond) :
     φ.val {false} + φ.val {true} = φ.val ∅ + φ.val Set.univ := by
@@ -356,7 +376,8 @@ theorem diamond_dual_sum (φ : Dual Diamond) :
   rw [hjoin] at hj
   rw [hm, hj, min_add_max]
 
-/-- Remark 7.5: scalar homomorphisms on the diamond are determined by the chain. -/
+/-- The pullback of the inclusion of the three-point chain `∅ < {false} < {true, false}` into the
+diamond lattice is injective, as every homomorphism is determined by its values on the chain. -/
 theorem diamond_dualMap_injective : Function.Injective (dualMap diamondInclusion) := by
   intro φ ψ h
   have hv (A : diamondChain) : φ.val A.val = ψ.val A.val :=
@@ -375,7 +396,8 @@ theorem diamond_dualMap_injective : Function.Injective (dualMap diamondInclusion
     linarith
   · exact hone
 
-/-- Remark 7.5: its induced operator nevertheless is onto. -/
+/-- The Banach lattice homomorphism between free Banach lattices induced by the inclusion of the
+three-point chain `∅ < {false} < {true, false}` into the diamond lattice is onto. -/
 theorem diamond_induced_surjective : Function.Surjective (induced diamondInclusion) := by
   let a : imageSublattice diamondInclusion := ⟨∅, ⟨∅, Or.inl rfl⟩, rfl⟩
   let b : imageSublattice diamondInclusion := ⟨Set.univ, ⟨Set.univ, Or.inr (Or.inr rfl)⟩, rfl⟩
@@ -388,9 +410,9 @@ theorem diamond_induced_surjective : Function.Surjective (induced diamondInclusi
   funext A
   exact congrArg (fun ξ : Boundary a b => ξ.val.val ⟨A.val, A, rfl⟩) h
 
-/-- Character witnessing the converse failure in Remark 7.2: the character on the three-element
-diamond chain taking values `-1`, `0`, and `1`; it witnesses the obstruction to extending
-characters to the diamond. -/
+/-- The lattice homomorphism on the three-element
+diamond chain taking values `-1`, `0`, and `1` that witnesses the obstruction to extending
+homomorphisms to the diamond. -/
 def diamondMidpointDual : Dual diamondChain := by
   classical
   refine ⟨fun A => if A.val = ∅ then -1 else if A.val = {false} then 0 else 1, ?_⟩
@@ -406,9 +428,8 @@ def diamondMidpointDual : Dual diamondChain := by
   · rintro ⟨x, hx⟩
     rcases hx with rfl | rfl | rfl <;> norm_num [Set.ext_iff, Bool.forall_bool]
 
-/-- Character restriction from Remark 7.5, also used for Remark 7.2: a real lattice character on the
-diamond sends each middle element to one of the endpoint values, so a strictly intermediate
-middle value cannot extend. -/
+/-- A real lattice homomorphism on the diamond sends each middle element to one of the endpoint
+values. -/
 theorem diamond_middle_extreme (φ : Dual Diamond) :
     φ.val {false} = φ.val ∅ ∨ φ.val {false} = φ.val Set.univ := by
   have hm := φ.property.2.1 {false} {true}
@@ -423,7 +444,8 @@ theorem diamond_middle_extreme (φ : Dual Diamond) :
   · exact Or.inl (hm.trans (min_eq_left h)).symm
   · exact Or.inr (hj.trans (max_eq_left (le_of_not_ge h))).symm
 
-/-- Remark 7.2: the same inclusion witnesses failure of the converse injectivity assertion. -/
+/-- The inclusion of the three-point chain into the diamond is injective and witnesses the
+failure of injectivity of the induced map between free Banach lattices. -/
 theorem diamond_injective_induced_not_injective :
     Function.Injective diamondInclusion ∧ ¬ Function.Injective (induced diamondInclusion) := by
   refine ⟨Subtype.val_injective, ?_⟩
@@ -452,10 +474,10 @@ theorem diamond_injective_induced_not_injective :
   apply hinj
   rw [hzero, map_zero]
 
-/-- Remark 8.3: the five-point lattice, with a new bottom below the diamond. -/
+/-- The five-point lattice, with a new bottom below the diamond. -/
 abbrev FivePoint := WithBot Diamond
 
-/-- Remark 8.3: this concrete lattice has five elements. -/
+/-- The five-point lattice, with a new bottom below the diamond has five elements. -/
 theorem fivePoint_cardinality : Cardinal.mk FivePoint = 5 := by
   change Cardinal.mk (Option (Set Bool)) = 5
   rw [Cardinal.mk_option, Cardinal.mk_set, Cardinal.mk_bool]
@@ -463,7 +485,7 @@ theorem fivePoint_cardinality : Cardinal.mk FivePoint = 5 := by
   rw [Cardinal.power_natCast.{0}]
   norm_num [pow_two]
 
-/-- Remark 8.3: the five-point lattice is not order-isomorphic to its opposite. -/
+/-- The five-point lattice is not order-isomorphic to its opposite. -/
 theorem fivePoint_not_selfDual : IsEmpty (FivePoint ≃o OrderDual FivePoint) := by
   refine ⟨fun e => ?_⟩
   have he0 : e (⊥ : FivePoint) = (⊤ : FivePoint) := map_bot e
@@ -507,7 +529,8 @@ theorem fivePoint_not_selfDual : IsEmpty (FivePoint ≃o OrderDual FivePoint) :=
   rw [hjoin] at h
   exact (not_le_of_gt hsmall) h
 
-/-- Remark 8.3: its free Banach lattice is nevertheless isometric to that of its opposite. -/
+/-- The five-point lattice, with a new bottom below the diamond, has a free Banach lattice that
+is isometric to that of its opposite. -/
 theorem fivePoint_free_isometric_opposite :
     Nonempty (BanachLatEquiv (FBL FivePoint) (FBL (OrderDual FivePoint))) :=
   ⟨oppositeIsometry FivePoint⟩

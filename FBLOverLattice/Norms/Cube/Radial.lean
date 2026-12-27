@@ -5,7 +5,7 @@ import FBLOverLattice.Norms.Cube.Basic
 noncomputable section
 namespace FBLOverLattice
 
-/-- Reindexing a finite tuple by an equivalence preserves its supremum norm. -/
+/-- Reindexing a finite tuple preserves its supremum norm. -/
 private theorem norm_reindex {I J : Type*} [Fintype I] [Fintype J]
     (e : I ≃ J) (v : J → ℝ) : ‖fun i => v (e i)‖ = ‖v‖ := by
   apply le_antisymm
@@ -14,7 +14,7 @@ private theorem norm_reindex {I J : Type*} [Fintype I] [Fintype J]
     intro j
     simpa only [Equiv.apply_symm_apply] using norm_le_pi_norm (fun i => v (e i)) (e.symm j)
 
-/-- Normalize a nonzero point of the finite cube to its supremum-norm unit boundary. -/
+/-- Normalize a nonzero point of the finite cube `[-1, 1] ^ L` to its supremum-norm unit boundary. -/
 def cubeNormalize {L : Type*} [Fintype L] (ξ : SetCube L) (hξ : ξ.val ≠ 0) : CubeBoundary L := by
   let y : L → ℝ := ‖ξ.val‖⁻¹ • ξ.val
   have hy : ‖y‖ = 1 := by
@@ -24,13 +24,13 @@ def cubeNormalize {L : Type*} [Fintype L] (ξ : SetCube L) (hξ : ξ.val ≠ 0) 
     change ‖y x‖ ≤ 1
     exact (norm_le_pi_norm y x).trans_eq hy⟩, hy⟩
 
-/-- Every nonzero cube point is its normalized boundary point multiplied by its norm. -/
+/-- Every nonzero point in the finite cube `[-1, 1] ^ L` is its normalized boundary point multiplied by its norm. -/
 theorem cubeNormalize_scale {L : Type*} [Fintype L] (ξ : SetCube L) (hξ : ξ.val ≠ 0) (x : L) :
     ξ.val x = ‖ξ.val‖ * (cubeNormalize ξ hξ).val.val x := by
   change ξ.val x = ‖ξ.val‖ * (‖ξ.val‖⁻¹ * ξ.val x)
   rw [mul_inv_cancel_left₀ (norm_ne_zero_iff.mpr hξ)]
 
-/-- Extend a continuous boundary function to a continuous positively homogeneous
+/-- Extend a continuous function on the finite cube boundary to a continuous positively homogeneous
 function on the finite cube by multiplying its radial value by the radius. -/
 theorem exists_cube_radial_extension {L : Type*} [Fintype L]
     (g : C(CubeBoundary L, ℝ)) :

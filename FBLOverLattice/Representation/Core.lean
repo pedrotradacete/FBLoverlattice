@@ -339,31 +339,17 @@ theorem continuous_repr {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) :
     toFun := fun x => ⟨coordinate x, (continuous_apply x).comp continuous_subtype_val⟩
     map_sup' := fun x y => ContinuousMap.ext fun φ => φ.property.1 x y
     map_inf' := fun x y => ContinuousMap.ext fun φ => φ.property.2.1 x y }
-  have hT : IsBoundedMap T := ⟨1, fun x => (ContinuousMap.norm_le _ zero_le_one).mpr
-    (fun φ => by
-      change ‖φ.val x‖ ≤ 1
-      simpa only [Real.norm_eq_abs] using φ.property.2.2 x)⟩
+  have hT : IsBoundedMap T := ⟨1, fun x =>
+    (ContinuousMap.norm_le _ zero_le_one).mpr fun φ => φ.property.2.2 x⟩
   let S := lift T hT
+  let V := VecLatHom.ofIsVecLatHom S (lift_isVecLatHom T hT)
   have heval (φ : Dual L) : (ContinuousMap.evalCLM ℝ φ).comp S = evalCLM φ := by
     refine hom_ext _ _ ?_ (repr_isVecLatHom φ) ?_
-    · exact {
-        map_add := ((ContinuousMap.evalCLM ℝ φ).comp S).map_add
-        map_smul := ((ContinuousMap.evalCLM ℝ φ).comp S).map_smul
-        map_sup' := fun x y => congrArg (fun g : C(Dual L, ℝ) => g φ)
-          ((lift_isVecLatHom T hT).map_sup' x y)
-        map_inf' := fun x y => congrArg (fun g : C(Dual L, ℝ) => g φ)
-          ((lift_isVecLatHom T hT).map_inf' x y) }
-    · intro x
-      change S (delta x) φ = repr (delta x) φ
-      rw [repr_delta]
-      change lift T hT (delta x) φ = φ.val x
-      rw [lift_delta]
-      rfl
-  have hfun : repr f = (S f : Dual L → ℝ) := by
-    funext φ
-    exact (congrArg (fun R : FBL L →L[ℝ] ℝ => R f) (heval φ)).symm
-  rw [hfun]
-  exact (S f).continuous
+    · exact IsVecLatHom.of_abs ((ContinuousMap.evalCLM ℝ φ).comp S).toLinearMap.isLinear
+        (fun x => congrArg (fun g : C(Dual L, ℝ) => g φ) (V.map_abs x))
+    · exact fun x => (congrArg (fun g : C(Dual L, ℝ) => g φ) (lift_delta T hT x)).trans
+        (repr_delta x φ).symm
+  exact (S f).continuous.congr (fun φ => DFunLike.congr_fun (heval φ) f)
 
 /-- The functional representation of `f : FBL L` as a continuous function on `Dual L`. -/
 def asContinuousFunction {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) :
@@ -373,15 +359,10 @@ def asContinuousFunction {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) :
 theorem repr_homogeneous {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) :
     PositivelyHomogeneous (repr f) := by
   intro r hr φ ψ h
-  have hscale : IsVecLatHom (r • evalCLM φ : FBL L →L[ℝ] ℝ) := {
-    map_add := (r • evalCLM φ).map_add
-    map_smul := (r • evalCLM φ).map_smul
-    map_sup' := fun x y => by
-      change r * repr (x ⊔ y) φ = (r * repr x φ) ⊔ (r * repr y φ)
-      rw [(repr_isVecLatHom φ).map_sup', mul_max_of_nonneg _ _ hr]
-    map_inf' := fun x y => by
-      change r * repr (x ⊓ y) φ = (r * repr x φ) ⊓ (r * repr y φ)
-      rw [(repr_isVecLatHom φ).map_inf', mul_min_of_nonneg _ _ hr] }
+  have hscale : IsVecLatHom (r • evalCLM φ : FBL L →L[ℝ] ℝ) :=
+    IsVecLatHom.of_abs (r • evalCLM φ).toLinearMap.isLinear fun x =>
+      (congrArg (r * ·) ((VecLatHom.ofIsVecLatHom _ (repr_isVecLatHom φ)).map_abs x)).trans
+        (show r * |repr x φ| = |r * repr x φ| by rw [abs_mul, abs_of_nonneg hr])
   have heq : evalCLM ψ = r • evalCLM φ := by
     apply hom_ext _ _ (repr_isVecLatHom ψ) hscale
     intro x
@@ -421,13 +402,9 @@ theorem sum_abs_repr_le_sup_mul_norm {L : Type u} [Lattice L] [Nonempty L]
     rfl
   have heval (i : Fin n) : (PiLp.proj 1 (fun _ : Fin n => ℝ) i).comp S = evalCLM (φ i) := by
     refine hom_ext _ _ ?_ (repr_isVecLatHom (φ i)) ?_
-    · exact {
-        map_add := ((PiLp.proj 1 (fun _ : Fin n => ℝ) i).comp S).map_add
-        map_smul := ((PiLp.proj 1 (fun _ : Fin n => ℝ) i).comp S).map_smul
-        map_sup' := fun x y => congrArg (fun g : PiLp 1 (fun _ : Fin n => ℝ) => g i)
-          ((lift_isVecLatHom T hT).map_sup' x y)
-        map_inf' := fun x y => congrArg (fun g : PiLp 1 (fun _ : Fin n => ℝ) => g i)
-          ((lift_isVecLatHom T hT).map_inf' x y) }
+    · let ev := VecLatHom.ofAbs (PiLp.proj 1 (𝕜 := ℝ) (fun _ : Fin n => ℝ) i).toLinearMap
+        (fun _ => rfl)
+      exact (ev.comp (VecLatHom.ofIsVecLatHom S (lift_isVecLatHom T hT))).isVecLatHom
     · intro x
       change S (delta x) i = repr (delta x) (φ i)
       rw [repr_delta]
@@ -516,30 +493,21 @@ theorem norm_le_two_norm_asContinuousFunction {L : Type u} [Lattice L] [Nonempty
 /-- The functional representation of `FBL L` as continuous functions on `Dual L` is injective. -/
 theorem repr_injective {L : Type u} [Lattice L] [Nonempty L] :
     Function.Injective (repr (L := L)) := by
-  intro f g h
-  have hzero : repr (f - g) = 0 := by
-    funext φ
-    change evalCLM φ (f - g) = 0
-    rw [map_sub]
-    exact sub_eq_zero.mpr (congrFun h φ)
-  apply sub_eq_zero.mp
-  apply norm_le_zero_iff.mp
-  have hc : asContinuousFunction (f - g) = 0 := ContinuousMap.ext (congrFun hzero)
-  have hn := norm_le_two_norm_asContinuousFunction (f - g)
-  simpa only [hc, norm_zero, mul_zero] using hn
+  let R : FBL L →L[ℝ] C(Dual L, ℝ) := reprContinuousLinearMap
+  have hanti : AntilipschitzWith 2 R :=
+    R.antilipschitz_of_bound (fun f => norm_le_two_norm_asContinuousFunction f)
+  exact fun _ _ h => hanti.injective (ContinuousMap.ext (congrFun h))
 
 /-- The functional representation of `FBL L` as continuous functions on `Dual L` preserves the order. -/
 theorem le_iff_repr_le {L : Type u} [Lattice L] [Nonempty L] (f g : FBL L) :
     f ≤ g ↔ ∀ φ, repr f φ ≤ repr g φ := by
-  constructor
-  · intro h φ
-    exact (VecLatHom.ofIsVecLatHom _ (repr_isVecLatHom φ)).monotone h
-  · intro h
-    apply sup_eq_right.mp
-    apply repr_injective
-    funext φ
-    rw [(repr_isVecLatHom φ).map_sup']
-    exact sup_eq_right.mpr (h φ)
+  let T : VecLatHom (FBL L) (Dual L → ℝ) :=
+    { toFun := repr
+      map_add' := fun a b => funext (repr_add a b)
+      map_smul' := fun r a => funext (repr_smul r a)
+      map_sup' := fun a b => funext (repr_sup a b)
+      map_inf' := fun a b => funext (repr_inf a b) }
+  exact ⟨fun h => T.monotone h, fun h => T.le_of_map_le repr_injective h⟩
 
 /-- The bounded lattice map `delta` mapping elements of `L` to generators in `FBL L` is injective. -/
 theorem delta_injective {L : Type u} [DistribLattice L] :
@@ -565,23 +533,11 @@ generated by finitely many canonical generators. -/
 theorem FVL_finite_support {L : Type u} [Lattice L] [Nonempty L]
     (f : FBL L) (hf : f ∈ FVL L) :
     ∃ A : Finset L, f ∈ VectorSublattice.generated (delta '' (A : Set L)) := by
-  classical
-  change f ∈ (VectorSublattice.generated (Set.range (delta : L → FBL L)) : Set (FBL L)) at hf
-  rw [LLexpr.generated_eq_iUnion_combinations] at hf
-  simp only [Set.mem_iUnion] at hf
-  obtain ⟨n, x, hx⟩ := hf
-  choose z hz using fun i => (x i).property
-  refine ⟨Finset.univ.image z, ?_⟩
-  have hgen : f ∈ VectorSublattice.generated (Set.range ((Subtype.val : Set.range
-      (delta : L → FBL L) → FBL L) ∘ x)) := by
-    change f ∈ (VectorSublattice.generated (Set.range ((Subtype.val : Set.range
-      (delta : L → FBL L) → FBL L) ∘ x)) : Set (FBL L))
-    rwa [LLexpr.generated_range_eq_combinations]
-  apply VectorSublattice.generated_le (Y := VectorSublattice.generated
-    (delta '' (↑(Finset.univ.image z) : Set L))) ?_ hgen
-  rintro _ ⟨i, rfl⟩
-  exact VectorSublattice.subset_generated _ ⟨z i, Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩,
-    hz i⟩
+  obtain ⟨n, x, t, ht⟩ := exists_FVL_expression f hf
+  have hg : f ∈ VectorSublattice.generated (Set.range (delta ∘ x)) :=
+    (Set.ext_iff.mp (LLexpr.generated_range_eq_combinations _) f).mpr ⟨t, ht⟩
+  refine ⟨(Set.finite_range x).toFinset, ?_⟩
+  simpa only [Set.Finite.coe_toFinset, ← Set.range_comp] using hg
 
 /-- Every `f : FBL L` lies in the closed vector sublattice generated by a countable subset of the generators. -/
 theorem countable_support {L : Type u} [Lattice L] [Nonempty L] (f : FBL L) :
@@ -607,24 +563,16 @@ theorem repr_eq_of_agree_on_generatedClosure {L : Type u} [Lattice L] [Nonempty 
     (f : FBL L) (A : Set L)
     (hf : f ∈ (VectorSublattice.generated (delta '' A)).topologicalClosure)
     (φ ψ : Dual L) (h : ∀ x ∈ A, φ.val x = ψ.val x) : repr f φ = repr f ψ := by
-  let S : VectorSublattice (FBL L) := {
-    carrier := {g | repr g φ = repr g ψ}
-    zero_mem' := by change evalCLM φ 0 = evalCLM ψ 0; simp
-    add_mem' := fun hx hy => by
-      simp only [Set.mem_ofPred_eq, repr, map_add] at *
-      rw [hx, hy]
-    smul_mem' := fun c _ hx => by
-      simp only [Set.mem_ofPred_eq, repr, map_smul] at *
-      rw [hx]
-    sup_mem' := fun hx hy => by
-      change repr (_ ⊔ _) φ = repr (_ ⊔ _) ψ
-      rw [(repr_isVecLatHom φ).map_sup', (repr_isVecLatHom ψ).map_sup', hx, hy] }
-  have hgen : (VectorSublattice.generated (delta '' A) : Set (FBL L)) ⊆ S := by
-    apply VectorSublattice.generated_le
-    rintro _ ⟨x, hx, rfl⟩
-    change repr (delta x) φ = repr (delta x) ψ
-    simpa only [repr_delta] using h x hx
-  exact closure_minimal hgen (isClosed_eq (evalCLM φ).continuous (evalCLM ψ).continuous) hf
+  let E (θ : Dual L) := VecLatHom.ofIsVecLatHom _ (repr_isVecLatHom θ)
+  let S := VectorSublattice.ofAbsClosed
+    ((evalCLM φ).toLinearMap.eqLocus (evalCLM ψ).toLinearMap)
+    (fun x hx => ((E φ).map_abs x).trans
+      ((congrArg abs (show repr x φ = repr x ψ from hx)).trans ((E ψ).map_abs x).symm))
+  have hs : VectorSublattice.generated (delta '' A) ≤ S :=
+    VectorSublattice.generated_le (Set.image_subset_iff.mpr fun x hx =>
+      (repr_delta x φ).trans ((h x hx).trans (repr_delta x ψ).symm))
+  exact VectorSublattice.topologicalClosure_minimal hs
+    (isClosed_eq (evalCLM φ).continuous (evalCLM ψ).continuous) hf
 
 /-- For every `f : FBL L`, the functional representation depends on at most countably many generating coordinates. -/
 theorem countable_coordinate_dependence {L : Type u} [Lattice L] [Nonempty L]
@@ -681,11 +629,8 @@ theorem exists_repr_of_continuous_homogeneous {L : Type u} [DistribLattice L]
     [Nonempty L] (f : Dual L → ℝ) (hc : Continuous f) (hh : PositivelyHomogeneous f) :
     ∃ g : FBL L, repr g = f := by
   let R : FBL L →L[ℝ] C(Dual L, ℝ) := reprContinuousLinearMap
-  have hanti : AntilipschitzWith 2 R := by
-    apply AntilipschitzWith.of_le_mul_dist
-    intro g h
-    simp only [dist_eq_norm, ← map_sub, NNReal.coe_ofNat]
-    exact norm_le_two_norm_asContinuousFunction (g - h)
+  have hanti : AntilipschitzWith 2 R :=
+    R.antilipschitz_of_bound (fun g => norm_le_two_norm_asContinuousFunction g)
   have hclosed : IsClosed (Set.range R) := hanti.isClosed_range R.uniformContinuous
   have happrox : (⟨f, hc⟩ : C(Dual L, ℝ)) ∈ closure (Set.range R) := by
     refine mem_closure_of_pairwise_interpolation (Set.range R) ⟨R 0, 0, rfl⟩ ?_ ?_ ⟨f, hc⟩ ?_

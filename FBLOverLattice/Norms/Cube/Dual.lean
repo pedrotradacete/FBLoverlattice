@@ -13,13 +13,14 @@ namespace FreeSetDual
 
 variable {L : Type*}
 
-/-- The coefficient of an ell-one functional at `x`, obtained by evaluating the
-unit vector supported at that coordinate. -/
+/-- The coefficient of a bounded linear functional on `\ell^1(L)` at the unit vector corresponding
+to `x`. -/
 def coefficient (φ : StrongDual ℝ (EllOne L)) (x : L) : ℝ := by
   classical
   exact φ (lp.single 1 x 1)
 
-/-- Scaling an ell-one functional scales each of its coordinate coefficients. -/
+/-- The coefficient of a bounded linear functional on `\ell^1(L)` scales with scalar multiplication
+for every `x : L`. -/
 @[simp] theorem coefficient_smul (r : ℝ) (φ : StrongDual ℝ (EllOne L)) (x : L) :
     coefficient (r • φ) x = r * coefficient φ x := by
   classical
@@ -32,8 +33,7 @@ theorem abs_coefficient_le (φ : StrongDual ℝ (EllOne L)) (x : L) :
   simpa [coefficient, lp.norm_single (by simp : (0 : ℝ≥0∞) < 1)] using
     φ.le_opNorm (lp.single 1 x 1)
 
-/-- A uniform nonnegative bound on the coefficients bounds the ell-one functional
-norm, using the continuous extension of its values on unit vectors. -/
+/-- A uniform bound on the coefficients bounds the ell-one functional norm. -/
 theorem norm_le_of_coefficients (φ : StrongDual ℝ (EllOne L)) {C : ℝ}
     (hC : 0 ≤ C) (hφ : ∀ x, |coefficient φ x| ≤ C) : ‖φ‖ ≤ C := by
   classical
@@ -46,8 +46,8 @@ theorem norm_le_of_coefficients (φ : StrongDual ℝ (EllOne L)) {C : ℝ}
   rw [heq]
   exact T.opNorm_le_bound hC (EllOneExtension.norm_linear_le (coefficient φ) hφ)
 
-/-- BanLat's norm admissibility for a finite family of ell-one functionals is
-equivalent to the coordinatewise bound on the sums of their absolute coefficients. -/
+/-- Admissibility for a finite family of functionals on `\ell^1(L)` is
+equivalent to the coordinatewise bound on the sums of the absolute values of their coefficients. -/
 theorem normAdmissible_iff {n : ℕ} (φ : Fin n → StrongDual ℝ (EllOne L)) :
     FBLp.NormAdmissible 1 φ ↔ ∀ x, ∑ i, |coefficient (φ i) x| ≤ 1 := by
   classical
@@ -74,8 +74,8 @@ theorem normAdmissible_iff {n : ℕ} (φ : Fin n → StrongDual ℝ (EllOne L)) 
     rw [← hSa]
     exact (EllOneExtension.norm_linear_le T hT a).trans (by simpa using ha)
 
-/-- A nonnegative bound on all admissible finite-family tests bounds the norm
-of a free-set element, by BanLat's free-norm formula. -/
+/-- A bound on all admissible finite-family functionals on `\ell^1(L)` bounds the norm
+of an element of the free Banach lattice over the set `L`. -/
 theorem norm_le_of_tests (f : FreeSet L) {C : ℝ} (hC : 0 ≤ C)
     (h : ∀ (n : ℕ) (φ : Fin n → StrongDual ℝ (EllOne L)),
       (∀ x, ∑ i, |coefficient (φ i) x| ≤ 1) → ∑ i, |f (φ i)| ≤ C) :
@@ -86,8 +86,8 @@ theorem norm_le_of_tests (f : FreeSet L) {C : ℝ} (hC : 0 ≤ C)
   apply ENNReal.ofReal_le_ofReal
   simpa [PiLp.norm_eq_of_L1] using h n φ ((normAdmissible_iff φ).mp hφ)
 
-/-- Every admissible finite family of ell-one functionals gives an evaluation
-sum bounded by the norm of the free-set element. -/
+/-- Every admissible finite family of functionals on `\ell^1(L)` gives a sum of absolute values
+of evaluations bounded by the norm of the free Banach lattice over the set `L`. -/
 theorem test_le_norm (f : FreeSet L) {n : ℕ}
     (φ : Fin n → StrongDual ℝ (EllOne L))
     (hφ : ∀ x, ∑ i, |coefficient (φ i) x| ≤ 1) :
@@ -95,8 +95,8 @@ theorem test_le_norm (f : FreeSet L) {n : ℕ}
   simpa [PiLp.norm_eq_of_L1] using
     FBLp.norm_eval_le 1 f φ ((normAdmissible_iff φ).mpr hφ)
 
-/-- For a finite generating set, the sum of the norms in an admissible family
-of ell-one functionals is bounded by the number of coordinates. -/
+/-- For a finite generating set `L`, the sum of the norms in an admissible family
+of functionals on `\ell^1(L)` is bounded by the cardinality of `L`. -/
 theorem sum_norm_le_card [Fintype L] {n : ℕ}
     (φ : Fin n → StrongDual ℝ (EllOne L))
     (hφ : ∀ x, ∑ i, |coefficient (φ i) x| ≤ 1) :
@@ -115,8 +115,8 @@ theorem sum_norm_le_card [Fintype L] {n : ℕ}
     _ ≤ ∑ _x : L, (1 : ℝ) := Finset.sum_le_sum fun x _ => hφ x
     _ = Fintype.card L := by simp
 
-/-- A uniform scalar evaluation bound on the dual unit ball bounds the free-set
-norm by that constant times the finite number of generators. -/
+/-- For finite `L`, a uniform bound on evaluations on the dual unit ball `B_{\ell^1(L)}^*` bounds
+the free Banach lattice norm by that constant times the cardinality of `L`. -/
 theorem norm_le_card_mul_bound [Fintype L] (f : FreeSet L) {C : ℝ} (hC : 0 ≤ C)
     (hf : ∀ φ : StrongDual ℝ (EllOne L), ‖φ‖ ≤ 1 → |f φ| ≤ C) :
     ‖f‖ ≤ Fintype.card L * C := by

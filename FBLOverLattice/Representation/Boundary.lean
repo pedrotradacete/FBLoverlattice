@@ -17,17 +17,13 @@ theorem endpoint_boundary_representation {L : Type*} [DistribLattice L] [Nonempt
       IsVecLatHom (e : FBL L → C({φ : Dual L // max |φ.val a| |φ.val b| = 1}, ℝ)) ∧
       ∀ f φ, e f φ = repr f φ.val := by
   let K := {φ : Dual L // max |φ.val a| |φ.val b| = 1}
-  let R : FBL L →L[ℝ] C(K, ℝ) :=
-    ({ toFun := fun f => (asContinuousFunction f).comp ⟨Subtype.val, continuous_subtype_val⟩
-       map_add' := fun f g => ContinuousMap.ext fun φ => repr_add f g φ.val
-       map_smul' := fun r f => ContinuousMap.ext fun φ => repr_smul r f φ.val } :
-       FBL L →ₗ[ℝ] C(K, ℝ)).mkContinuous 1 (by
-         intro f
-         rw [one_mul]
-         apply (ContinuousMap.norm_le _ (norm_nonneg f)).mpr
-         intro φ
-         change ‖repr f φ.val‖ ≤ ‖f‖
-         simpa only [Real.norm_eq_abs] using abs_repr_le_norm f φ.val)
+  let V : VecLatHom (FBL L) C(K, ℝ) :=
+    { toFun := fun f => (asContinuousFunction f).comp ⟨Subtype.val, continuous_subtype_val⟩
+      map_add' := fun f g => ContinuousMap.ext fun φ => repr_add f g φ.val
+      map_smul' := fun r f => ContinuousMap.ext fun φ => repr_smul r f φ.val
+      map_sup' := fun f g => ContinuousMap.ext fun φ => repr_sup f g φ.val
+      map_inf' := fun f g => ContinuousMap.ext fun φ => repr_inf f g φ.val }
+  let R := V.toContinuousLinearMap
   have hnorm (f : FBL L) : ‖asContinuousFunction f‖ ≤ ‖R f‖ := by
     apply (ContinuousMap.norm_le _ (norm_nonneg _)).mpr
     intro φ
@@ -68,13 +64,9 @@ theorem endpoint_boundary_representation {L : Type*} [DistribLattice L] [Nonempt
       rw [hhom, abs_mul, abs_of_nonneg ht]
       exact (mul_le_mul_of_nonneg_left hbound ht).trans
         ((mul_le_mul_of_nonneg_right ht1 (norm_nonneg _)).trans_eq (one_mul _))
-  have hanti : AntilipschitzWith 2 R := by
-    apply AntilipschitzWith.of_le_mul_dist
-    intro f g
-    have hd : dist (R f) (R g) = ‖R f - R g‖ := dist_eq_norm _ _
-    rw [dist_eq_norm f g, hd, ← R.map_sub]
-    exact (norm_le_two_norm_asContinuousFunction (f - g)).trans
-      (mul_le_mul_of_nonneg_left (hnorm (f - g)) (by norm_num))
+  have hanti : AntilipschitzWith 2 R :=
+    R.antilipschitz_of_bound fun f => (norm_le_two_norm_asContinuousFunction f).trans
+      (mul_le_mul_of_nonneg_left (hnorm f) (by norm_num))
   let u : FBL L := |delta a| ⊔ |delta b|
   have hu (φ : K) : repr u φ.val = 1 := by
     simp only [u, repr_sup, repr_abs, repr_delta]
@@ -98,22 +90,14 @@ theorem endpoint_boundary_representation {L : Type*} [DistribLattice L] [Nonempt
   have hsurj : Function.Surjective R := by
     intro f
     have hmem : f ∈ closure (Set.range R) := by
-      refine mem_closure_of_pairwise_interpolation (Set.range R) ⟨R 0, 0, rfl⟩ ?_ ?_ f ?_
-      · rintro _ ⟨g, rfl⟩ _ ⟨h, rfl⟩
-        exact ⟨g ⊓ h, ContinuousMap.ext fun φ => repr_inf g h φ.val⟩
-      · rintro _ ⟨g, rfl⟩ _ ⟨h, rfl⟩
-        exact ⟨g ⊔ h, ContinuousMap.ext fun φ => repr_sup g h φ.val⟩
-      · intro φ ψ
-        obtain ⟨g, hgφ, hgψ⟩ := hpair f φ ψ
-        exact ⟨R g, ⟨g, rfl⟩, hgφ, hgψ⟩
+      refine mem_closure_of_pairwise_interpolation (Set.range R) ⟨R 0, 0, rfl⟩
+        (fun _ hg _ hk => V.range.inf_mem hg hk) (fun _ hg _ hk => V.range.sup_mem hg hk) f ?_
+      intro φ ψ
+      obtain ⟨g, hgφ, hgψ⟩ := hpair f φ ψ
+      exact ⟨R g, ⟨g, rfl⟩, hgφ, hgψ⟩
     rwa [(hanti.isClosed_range R.uniformContinuous).closure_eq] at hmem
   let e := ContinuousLinearEquiv.ofBijective R
     (LinearMap.ker_eq_bot.mpr hanti.injective) (LinearMap.range_eq_top.mpr hsurj)
-  refine ⟨e, ?_, fun _ _ => rfl⟩
-  exact {
-    map_add := R.map_add
-    map_smul := R.map_smul
-    map_sup' := fun f g => ContinuousMap.ext fun φ => repr_sup f g φ.val
-    map_inf' := fun f g => ContinuousMap.ext fun φ => repr_inf f g φ.val }
+  exact ⟨e, V.isVecLatHom, fun _ _ => rfl⟩
 
 end FBLOverLattice

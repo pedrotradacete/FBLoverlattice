@@ -11,24 +11,25 @@ namespace FBLOverLattice
 
 variable {L : Type*}
 
-/-- The bounded coordinates of a cube point define a functional on real ell-one. -/
+/-- An element of the cube `[-1, 1] ^ L` defines a continuous linear functional on `\ell^1(L)`. -/
 def cubeDual (ξ : SetCube L) : StrongDual ℝ (EllOne L) :=
   EllOneExtension.continuousLinear ξ.val
     (show ∀ x, ‖ξ.val x‖ ≤ 1 from ξ.property)
 
-/-- The ell-one functional associated with a cube point has exactly its coordinate values. -/
+/-- The linear functional on `\ell^1(L)` associated with a cube point has exactly its coordinate values. -/
 @[simp] theorem cubeDual_coefficient (ξ : SetCube L) (x : L) :
     FreeSetDual.coefficient (cubeDual ξ) x = ξ.val x := by
   classical
   simp [FreeSetDual.coefficient, cubeDual]
 
-/-- Every cube point determines a functional in the closed unit ball of the ell-one dual. -/
+/-- Every cube point in `[-1, 1] ^ L` determines a linear functional on `\ell^1(L)` of norm less than or equal to one. -/
 theorem norm_cubeDual_le_one (ξ : SetCube L) : ‖cubeDual ξ‖ ≤ 1 := by
   apply FreeSetDual.norm_le_of_coefficients _ zero_le_one
   intro x
   simpa using ξ.property x
 
-/-- An ell-one functional is recovered from the cube point having its coordinate coefficients. -/
+/-- A functional on `\ell^1(L)` is recovered from the cube point having its coordinate
+coefficients. -/
 theorem cubeDual_eq_of_coefficients (φ : StrongDual ℝ (EllOne L))
     (ξ : SetCube L) (hξ : ∀ x, ξ.val x = FreeSetDual.coefficient φ x) : cubeDual ξ = φ := by
   classical
@@ -36,48 +37,56 @@ theorem cubeDual_eq_of_coefficients (φ : StrongDual ℝ (EllOne L))
   intro x
   exact (cubeDual_coefficient ξ x).trans (hξ x)
 
-/-- Restriction of the free-set function model to the coordinate cube. -/
+/-- The value of an element of the free Banach lattice over a the set `L` at a cube point in `[-1, 1] ^ L`. -/
 def setRepr (f : FreeSet L) (ξ : SetCube L) : ℝ := f (cubeDual ξ)
 
-/-- A free-set generator is represented by the corresponding cube coordinate. -/
+/-- The value of a generator of the free Banach lattice over a the set `L` at a cube point in `[-1, 1] ^ L`. -/
 @[simp] theorem setRepr_generator (x : L) (ξ : SetCube L) :
     setRepr (setGenerator x) ξ = ξ.val x := cubeDual_coefficient ξ x
 
-/-- The zero element of the free-set lattice is represented by the zero function. -/
+/-- The zero element of the free Banach lattice over the set `L` is represented by the zero function. -/
 @[simp] theorem setRepr_zero (ξ : SetCube L) : setRepr (0 : FreeSet L) ξ = 0 := rfl
-/-- The cube representation sends addition to pointwise addition. -/
+/-- The representation of the free Banach lattice over the set `L` as functions on the cube
+`[-1, 1] ^ L` sends addition to pointwise addition. -/
 @[simp] theorem setRepr_add (f g : FreeSet L) (ξ : SetCube L) :
     setRepr (f + g) ξ = setRepr f ξ + setRepr g ξ := rfl
-/-- The cube representation commutes with real scalar multiplication. -/
+/-- The representation of the free Banach lattice over the set `L` as functions on the cube
+`[-1, 1] ^ L` commutes with real scalar multiplication. -/
 @[simp] theorem setRepr_smul (r : ℝ) (f : FreeSet L) (ξ : SetCube L) :
     setRepr (r • f) ξ = r * setRepr f ξ := rfl
-/-- The cube representation commutes with negation. -/
+/-- The representation of the free Banach lattice over the set `L` as functions on the cube
+`[-1, 1] ^ L` commutes with negation. -/
 @[simp] theorem setRepr_neg (f : FreeSet L) (ξ : SetCube L) :
     setRepr (-f) ξ = -setRepr f ξ := rfl
-/-- The cube representation sends subtraction to pointwise subtraction. -/
+/-- The representation of the free Banach lattice over the set `L` as functions on the cube
+`[-1, 1] ^ L` sends subtraction to pointwise subtraction. -/
 @[simp] theorem setRepr_sub (f g : FreeSet L) (ξ : SetCube L) :
     setRepr (f - g) ξ = setRepr f ξ - setRepr g ξ := rfl
-/-- The cube representation sends the lattice supremum to the pointwise maximum. -/
+/-- The representation of the free Banach lattice over the set `L` as functions on the cube
+`[-1, 1] ^ L` sends the lattice supremum to the pointwise maximum. -/
 @[simp] theorem setRepr_sup (f g : FreeSet L) (ξ : SetCube L) :
     setRepr (f ⊔ g) ξ = setRepr f ξ ⊔ setRepr g ξ := rfl
-/-- The cube representation sends the lattice infimum to the pointwise minimum. -/
+/-- The representation of the free Banach lattice over the set `L` as functions on the cube
+`[-1, 1] ^ L` sends the lattice infimum to the pointwise minimum. -/
 @[simp] theorem setRepr_inf (f g : FreeSet L) (ξ : SetCube L) :
     setRepr (f ⊓ g) ξ = setRepr f ξ ⊓ setRepr g ξ := rfl
 
-/-- A coordinate projection bundled as a continuous real-valued function on the cube. -/
+/-- A coordinate projection bundled as a continuous real-valued function on the cube `[-1, 1] ^ L`. -/
 def cubeCoordinate (x : L) : C(SetCube L, ℝ) :=
   ⟨fun ξ => ξ.val x, (continuous_apply x).comp continuous_subtype_val⟩
 
-/-- All coordinate functions have uniform norm at most one, so they form a bounded generating map. -/
+/-- The family of coordinate projections define a bounded map from the set `L` to the space of
+continuous functions on the cube `[-1, 1] ^ L`. -/
 theorem cubeCoordinate_bounded : IsBoundedMap (cubeCoordinate : L → C(SetCube L, ℝ)) :=
   ⟨1, fun x => (ContinuousMap.norm_le _ zero_le_one).mpr fun ξ => ξ.property x⟩
 
-/-- The continuous linear lattice map from the free-set lattice to continuous cube
-functions obtained by extending the coordinate functions. -/
+/-- The unique extension to the free Banach lattice over a set of the map sending `x : L` to the corresponding coordinate projection as
+a continuous function on the cube `[-1, 1] ^ L`. -/
 def freeSetCubeMap [Nonempty L] : FreeSet L →L[ℝ] C(SetCube L, ℝ) :=
   (exists_unique_freeSet_lift cubeCoordinate cubeCoordinate_bounded).choose
 
-/-- The coordinate extension into continuous cube functions preserves both lattice operations. -/
+/-- The unique extension to the free Banach lattice over a set of the map sending `x : L` to the corresponding coordinate projection as
+a continuous function on the cube `[-1, 1] ^ L` is a vector lattice homomorphism. -/
 theorem freeSetCubeMap_isVecLatHom [Nonempty L] :
     IsVecLatHom (freeSetCubeMap (L := L)) :=
   (exists_unique_freeSet_lift cubeCoordinate cubeCoordinate_bounded).choose_spec.1.1
@@ -87,26 +96,24 @@ theorem freeSetCubeMap_isVecLatHom [Nonempty L] :
     freeSetCubeMap (setGenerator x) = cubeCoordinate x :=
   (exists_unique_freeSet_lift cubeCoordinate cubeCoordinate_bounded).choose_spec.1.2.1 x
 
-/-- The continuous cube model agrees pointwise with evaluation at the associated ell-one functional. -/
+/-- The value of an element of the free Banach lattice over a set `L` on a point in the cube `[-1, 1] ^ L`
+agrees pointwise with evaluation at the associated functional. -/
 @[simp] theorem freeSetCubeMap_apply [Nonempty L] (f : FreeSet L) (ξ : SetCube L) :
     freeSetCubeMap f ξ = setRepr f ξ := by
   have heq : (ContinuousMap.evalCLM ℝ ξ).comp freeSetCubeMap =
       (FBLp.evalVecLatHom 1 (cubeDual ξ)).toContinuousLinearMap := by
     apply set_hom_ext
-    · exact {
-        map_add := ((ContinuousMap.evalCLM ℝ ξ).comp freeSetCubeMap).map_add
-        map_smul := ((ContinuousMap.evalCLM ℝ ξ).comp freeSetCubeMap).map_smul
-        map_sup' := fun a b => congrArg (fun h : C(SetCube L, ℝ) => h ξ)
-          (freeSetCubeMap_isVecLatHom.map_sup' a b)
-        map_inf' := fun a b => congrArg (fun h : C(SetCube L, ℝ) => h ξ)
-          (freeSetCubeMap_isVecLatHom.map_inf' a b) }
+    · let V := VecLatHom.ofIsVecLatHom _ (freeSetCubeMap_isVecLatHom (L := L))
+      exact IsVecLatHom.of_abs ((ContinuousMap.evalCLM ℝ ξ).comp freeSetCubeMap).toLinearMap.isLinear
+        (fun x => congrArg (fun h : C(SetCube L, ℝ) => h ξ) (V.map_abs x))
     · exact (FBLp.evalVecLatHom 1 (cubeDual ξ)).isVecLatHom
     · intro x
       change freeSetCubeMap (setGenerator x) ξ = setRepr (setGenerator x) ξ
       simp [cubeCoordinate]
   exact DFunLike.congr_fun heq f
 
-/-- Represented free-set elements are positively homogeneous wherever scaling stays inside the cube. -/
+/-- Representation of elements of the free Banach lattice over a set `L` are positively
+homogeneous wherever scaling stays inside the cube. -/
 theorem setRepr_homogeneous (f : FreeSet L) : CubePositivelyHomogeneous (setRepr f) := by
   intro r hr ξ η hξη
   have heq : cubeDual η = r • cubeDual ξ := by
@@ -120,8 +127,7 @@ theorem setRepr_homogeneous (f : FreeSet L) : CubePositivelyHomogeneous (setRepr
   rw [heq]
   exact f.1.2.1 r hr (cubeDual ξ)
 
-/-- BanLat's free-set norm equals the extended admissible-family norm on the cube.
-This exact identity concerns the free object on a set, before imposing lattice relations. -/
+/-- The norm of thefree Banach lattice over a set `L` norm equals the extended admissible-family norm on the cube. -/
 theorem cubeENorm_setRepr (f : FreeSet L) : cubeENorm (setRepr f) = ENNReal.ofReal ‖f‖ := by
   classical
   apply le_antisymm
@@ -145,8 +151,8 @@ theorem cubeENorm_setRepr (f : FreeSet L) : cubeENorm (setRepr f) = ENNReal.ofRe
     rw [ENNReal.ofReal_sum_of_nonneg (fun i _ => abs_nonneg (setRepr f (ξ i)))]
     exact le_iSup_of_le n (le_iSup_of_le ξ (le_iSup_of_le hc le_rfl))
 
-/-- For a finite nonempty generating set, the free-set norm is bounded by its
-cardinality times the uniform norm of the cube representation. -/
+/-- For a finite nonempty generating set, the norm in the free Banach lattice over a set `L` is bounded by the
+cardinality of `L` times the uniform norm of the representation of the function on the cube `[-1, 1] ^ L`. -/
 theorem freeSet_norm_le_card_mul_cube [Fintype L] [Nonempty L] (f : FreeSet L) :
     ‖f‖ ≤ Fintype.card L * ‖freeSetCubeMap f‖ := by
   apply FreeSetDual.norm_le_card_mul_bound f (norm_nonneg _)
@@ -158,7 +164,7 @@ theorem freeSet_norm_le_card_mul_cube [Fintype L] [Nonempty L] (f : FreeSet L) :
   simpa [setRepr, heq] using h
 
 /-- Any positively homogeneous function on the cube can be matched at two
-prescribed points by the representation of a free-set element. -/
+prescribed points by the representation of an element in the free Banach lattice over a set `L`. -/
 theorem exists_setRepr_interpolating_pair (f : SetCube L → ℝ)
     (hh : CubePositivelyHomogeneous f) (φ ψ : SetCube L) :
     ∃ g : FreeSet L, setRepr g φ = f φ ∧ setRepr g ψ = f ψ := by
@@ -199,27 +205,24 @@ theorem exists_setRepr_interpolating_pair (f : SetCube L → ℝ)
       · simp only [setRepr_add, setRepr_smul, hzψ, hwψ, div_mul_cancel₀ _ hd]
         ring
 
-/-- On a finite cube every continuous positively homogeneous function is represented
-by an element of the free Banach lattice on its coordinate set. -/
+/-- For a finite `L` every continuous positively homogeneous function on the cube `[-1, 1] ^ L`
+is represented by an element of the free Banach lattice over `L`. -/
 theorem exists_setRepr_of_continuous_homogeneous [Fintype L] [Nonempty L]
     (f : SetCube L → ℝ) (hc : Continuous f) (hh : CubePositivelyHomogeneous f) :
     ∃ g : FreeSet L, setRepr g = f := by
   let R : FreeSet L →L[ℝ] C(SetCube L, ℝ) := freeSetCubeMap
-  have hanti : AntilipschitzWith (Fintype.card L) R := by
-    apply AntilipschitzWith.of_le_mul_dist
-    intro g h
-    simp only [dist_eq_norm, ← map_sub, NNReal.coe_natCast]
-    exact freeSet_norm_le_card_mul_cube (g - h)
+  let V := VecLatHom.ofIsVecLatHom R freeSetCubeMap_isVecLatHom
+  have hanti : AntilipschitzWith (Fintype.card L) R :=
+    R.antilipschitz_of_bound (fun g => by
+      simpa only [NNReal.coe_natCast, R] using freeSet_norm_le_card_mul_cube g)
   have hclosed : IsClosed (Set.range R) := hanti.isClosed_range R.uniformContinuous
   have happrox : (⟨f, hc⟩ : C(SetCube L, ℝ)) ∈ closure (Set.range R) := by
-    refine mem_closure_of_pairwise_interpolation (Set.range R) ⟨R 0, 0, rfl⟩ ?_ ?_ ⟨f, hc⟩ ?_
-    · rintro _ ⟨g, rfl⟩ _ ⟨h, rfl⟩
-      exact ⟨g ⊓ h, ContinuousMap.ext fun ξ => by simp [R]⟩
-    · rintro _ ⟨g, rfl⟩ _ ⟨h, rfl⟩
-      exact ⟨g ⊔ h, ContinuousMap.ext fun ξ => by simp [R]⟩
-    · intro φ ψ
-      obtain ⟨g, hgφ, hgψ⟩ := exists_setRepr_interpolating_pair f hh φ ψ
-      exact ⟨R g, ⟨g, rfl⟩, by simpa [R] using hgφ, by simpa [R] using hgψ⟩
+    refine mem_closure_of_pairwise_interpolation (Set.range R) ⟨R 0, 0, rfl⟩
+      (fun _ hg _ hk => V.range.inf_mem hg hk) (fun _ hg _ hk => V.range.sup_mem hg hk)
+      ⟨f, hc⟩ ?_
+    intro φ ψ
+    obtain ⟨g, hgφ, hgψ⟩ := exists_setRepr_interpolating_pair f hh φ ψ
+    exact ⟨R g, ⟨g, rfl⟩, by simpa [R] using hgφ, by simpa [R] using hgψ⟩
   rw [hclosed.closure_eq] at happrox
   obtain ⟨g, hg⟩ := happrox
   refine ⟨g, ?_⟩
@@ -227,8 +230,8 @@ theorem exists_setRepr_of_continuous_homogeneous [Fintype L] [Nonempty L]
   have h := congrArg (fun h : C(SetCube L, ℝ) => h ξ) hg
   simpa [R] using h
 
-/-- Passing to the quotient restricts the free-set cube representation to points
-that are lattice characters. -/
+/-- Passing to the quotient from the free Banach lattice over the set `L` to the free Banach
+lattice over the lattice `L` restricts the functional representation to points that in `Dual L`. -/
 theorem repr_quotientMap_eq_setRepr [Lattice L] [Nonempty L]
     (g : FreeSet L) (φ : Dual L) :
     repr (quotientMap L g) φ = setRepr g (dualInCube φ) := by
@@ -243,7 +246,8 @@ theorem repr_quotientMap_eq_setRepr [Lattice L] [Nonempty L]
       simp [dualInCube, repr_delta]
   exact DFunLike.congr_fun heq g
 
-/-- A cube extension with a controlled free norm gives the corresponding quotient-norm bound. -/
+/-- A cube extension of `f : FBL L` for finite `L` with a controlled free norm gives the corresponding quotient
+free-norm bound. -/
 theorem norm_le_of_cube_extension [Fintype L] [Lattice L] [Nonempty L]
     (f : FBL L) (h : C(SetCube L, ℝ)) (hh : CubePositivelyHomogeneous h)
     (heq : ∀ φ : Dual L, h (dualInCube φ) = repr f φ)

@@ -76,20 +76,12 @@ theorem density_FreeSet_eq (L : Type u) [Nonempty L] :
   apply max_le (aleph0_le_densityCharacter _)
   apply mk_le_densityCharacter_of_pairwise_le_dist setGenerator zero_lt_one
   intro x y hxy
-  let T : L → ℝ := fun i => if i = x then 1 else 0
-  have hT : IsBoundedMap T := ⟨1, by intro i; dsimp [T]; split <;> norm_num⟩
-  obtain ⟨S, hS, _⟩ := exists_unique_freeSet_lift T hT
-  have hnorm : ‖S‖ ≤ 1 := hS.2.2.trans_le (ciSup_le (fun i => by
-    dsimp [T]
-    split <;> norm_num))
-  have h := S.le_opNorm (setGenerator x - setGenerator y)
-  rw [map_sub, hS.2.1, hS.2.1] at h
-  have hs : ‖T x - T y‖ = 1 := by simp [T, Ne.symm hxy]
-  rw [hs] at h
-  exact h.trans <| by
-    rw [dist_eq_norm]
-    simpa only [one_mul] using
-      mul_le_mul_of_nonneg_right hnorm (norm_nonneg (setGenerator x - setGenerator y))
+  let e (i : L) : EllOne L := lp.single 1 i 1
+  have hd : dist (setGenerator x) (setGenerator y) = ‖e x - e y‖ :=
+    (_root_.FBL.ofLinearIsometry.isometry.dist_eq (e x) (e y)).trans (dist_eq_norm _ _)
+  rw [hd]
+  simpa [e, lp.single_apply, Pi.single_apply, hxy] using
+    lp.norm_apply_le_norm (p := 1) one_ne_zero (e x - e y) x
 
 /-- A nondegenerate order interval in a real normed vector lattice is infinite. -/
 theorem infinite_orderInterval {X : Type u} [NormedAddCommGroup X] [Lattice X]

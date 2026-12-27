@@ -46,41 +46,22 @@ theorem set_hom_ext {L : Type u} {X : Type v}
 theorem freeSet_closed_sublattice {L : Type u} (Y : VectorSublattice (FreeSet L))
     (hY : IsClosed (Y : Set (FreeSet L))) (hgen : ∀ i, setGenerator i ∈ Y) : Y = ⊤ := by
   classical
-  have hof (a : EllOne L) : _root_.FBL.of a ∈ Y := by
-    have hsum := _root_.FBL.ofLinearIsometry.toContinuousLinearMap.hasSum
-      (lp.hasSum_single (by simp) a)
-    apply hY.mem_of_tendsto hsum
-    apply Filter.Eventually.of_forall
-    intro s
-    apply Y.toSubmodule.sum_mem
-    intro i hi
-    have heq : lp.single 1 i (a i) = a i • lp.single (E := fun _ : L => ℝ) 1 i 1 := by
-      ext j
-      simp [lp.single_apply, Pi.single_apply]
-    change _root_.FBL.ofLinear (lp.single 1 i (a i)) ∈ Y
-    rw [heq, map_smul]
-    exact Y.smul_mem _ (hgen i)
-  let Z : VectorSublattice (FVLv (EllOne L)) :=
-    { toSubmodule := Y.toSubmodule.comap (FBLp.ofFVLv 1).toLinearMap
-      sup_mem' := by
-        intro a b ha hb
-        change FBLp.ofFVLv 1 (a ⊔ b) ∈ Y
-        rw [map_sup]
-        exact Y.sup_mem ha hb }
-  have hZ : (⊤ : VectorSublattice (FVLv (EllOne L))) ≤ Z := by
-    rw [← FVLv.generated_range_of]
-    apply VectorSublattice.generated_le
-    rintro _ ⟨a, rfl⟩
-    change FBLp.ofFVLv 1 (FVLv.of a) ∈ Y
-    rw [FBLp.ofFVLv_of]
-    exact hof a
-  apply SetLike.coe_injective
-  apply Set.eq_univ_of_forall
-  intro f
-  apply hY.closure_subset
-  refine closure_mono ?_ (_root_.FBL.denseRange_ofFVLv f)
-  rintro _ ⟨a, rfl⟩
-  exact hZ (VectorSublattice.mem_top)
+  let : BanachLattice Y := Y.banachLatticeCoe hY
+  let T (i : L) : Y := ⟨setGenerator i, hgen i⟩
+  have hT (i : L) : ‖T i‖ ≤ 1 := by
+    change ‖_root_.FBL.of (lp.single (E := fun _ : L => ℝ) 1 i 1)‖ ≤ 1
+    rw [_root_.FBL.norm_of, lp.norm_single (by simp), norm_one]
+  -- The extension into Y, followed by inclusion, fixes every generator.
+  let U := EllOneExtension.continuousLinear T hT
+  let V := _root_.FBL.lift U
+  have hfix (i : L) : V (setGenerator i) = T i :=
+    (_root_.FBL.lift_of U _).trans
+      ((EllOneExtension.continuousLinear_single T hT i 1).trans (one_smul ℝ _))
+  have hid : (Y.subtype.comp V).toContinuousLinearMap = ContinuousLinearMap.id ℝ (FreeSet L) :=
+    set_hom_ext _ _ (Y.subtype.comp V).isVecLatHom VecLatHom.id.isVecLatHom
+      (fun i => congrArg Subtype.val (hfix i))
+  exact SetLike.coe_injective (Set.eq_univ_of_forall fun f =>
+    (show (V f : FreeSet L) = f from DFunLike.congr_fun hid f) ▸ (V f).property)
 
 /-- The relations imposing preservation of both lattice operations. -/
 def latticeRelations (L : Type u) [Lattice L] : Set (FreeSet L) :=
@@ -330,8 +311,6 @@ variable {A B : Type*}
 
 /-- The product of two Banach lattices is a vector lattice with coordinatewise vector lattice operations. -/
 local instance : VectorLattice (A × B) where
-  smul_le_smul_of_nonneg_left _ hr _ _ h :=
-    ⟨smul_le_smul_of_nonneg_left h.1 hr, smul_le_smul_of_nonneg_left h.2 hr⟩
 
 /-- The maximum norm on the product of two Banach lattices is a solid norm with respect to coordinatewise absolute values. -/
 local instance : HasSolidNorm (A × B) where
@@ -390,32 +369,14 @@ theorem isFree_hom_ext {L : Type u} [Lattice L] [Nonempty L]
     nlinarith
   let P := (r • A).prod R
   let Q := (r • B).prod R
-  have hP : IsVecLatHom P :=
-    { map_add := P.map_add
-      map_smul := P.map_smul
-      map_sup' := by
-        intro x y
-        apply Prod.ext
-        · exact (congrArg (r • ·) (hA.map_sup' x y)).trans (nonneg_smul_sup _ _ r hr.le)
-        · exact hR.1.map_sup' x y
-      map_inf' := by
-        intro x y
-        apply Prod.ext
-        · exact (congrArg (r • ·) (hA.map_inf' x y)).trans (nonneg_smul_inf _ _ r hr.le)
-        · exact hR.1.map_inf' x y }
-  have hQ : IsVecLatHom Q :=
-    { map_add := Q.map_add
-      map_smul := Q.map_smul
-      map_sup' := by
-        intro x y
-        apply Prod.ext
-        · exact (congrArg (r • ·) (hB.map_sup' x y)).trans (nonneg_smul_sup _ _ r hr.le)
-        · exact hR.1.map_sup' x y
-      map_inf' := by
-        intro x y
-        apply Prod.ext
-        · exact (congrArg (r • ·) (hB.map_inf' x y)).trans (nonneg_smul_inf _ _ r hr.le)
-        · exact hR.1.map_inf' x y }
+  have hprod (V : X →L[ℝ] Y) (hV : IsVecLatHom V) : IsVecLatHom ((r • V).prod R) :=
+    IsVecLatHom.of_abs ((r • V).prod R).toLinearMap.isLinear fun x =>
+      Prod.ext
+        ((congrArg (r • ·) ((VecLatHom.ofIsVecLatHom _ hV).map_abs x)).trans
+          (show r • |V x| = |r • V x| by rw [abs_smul', abs_of_pos hr]))
+        ((VecLatHom.ofIsVecLatHom _ hR.1).map_abs x)
+  have hP : IsVecLatHom P := hprod A hA
+  have hQ : IsVecLatHom Q := hprod B hB
   let T : LatticeHom L (Y × (FBL L × X × Y)) :=
     (VecLatHom.ofIsVecLatHom P hP).toLatticeHom.comp ι
   have hnT (i : L) : ‖T i‖ = 1 := by

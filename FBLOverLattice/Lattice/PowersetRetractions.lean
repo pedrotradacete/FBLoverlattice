@@ -9,8 +9,8 @@ noncomputable section
 
 namespace FBLOverLattice
 
-/-- Select one representative of each membership pattern of a finite family.
-Pullback along this selection fixes that family and has finite range. -/
+/-- Every finite family of subsets of a type `α` is fixed by a finite-range lattice retraction on
+the powerset of `α`. -/
 theorem powerset_finite_retractions {α : Type*} (n : ℕ) (x : Fin n → Set α) :
     ∃ r : LatticeHom (Set α) (Set α),
       (Set.range r).Finite ∧ ∀ i, r (x i) = x i := by

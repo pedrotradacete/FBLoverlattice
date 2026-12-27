@@ -38,24 +38,12 @@ theorem interval_induced_projection_fixes {L : Type*} [DistribLattice L] [Nonemp
     letI : Nonempty (intervalSublattice a b) := intervalNonempty a b h
     (induced (intervalInclusion a b)) ((induced (intervalRetraction a b h)) f) = f := by
   let : Nonempty (intervalSublattice a b) := intervalNonempty a b h
-  let P := (induced (intervalInclusion a b)).comp (induced (intervalRetraction a b h))
-  have hP : IsVecLatHom (P : FBL L → FBL L) := continuousLinearMap_comp_isVecLatHom _ _
-    (induced_isVecLatHom _) (induced_isVecLatHom _)
-  let S : VectorSublattice (FBL L) := {
-    toSubmodule := P.toLinearMap.eqLocus (LinearMap.id : FBL L →ₗ[ℝ] FBL L)
-    sup_mem' := fun hx hy => by
-      change P _ = _ at hx hy
-      change P (_ ⊔ _) = _ ⊔ _
-      rw [hP.map_sup', hx, hy]
-      rfl }
-  have hclosed : IsClosed (S : Set (FBL L)) := isClosed_eq P.continuous continuous_id
-  have hgen : (VectorSublattice.generated (delta '' Set.Icc a b) : Set (FBL L)) ⊆ S := by
-    apply VectorSublattice.generated_le
-    rintro _ ⟨x, hx, rfl⟩
-    change induced (intervalInclusion a b) (induced (intervalRetraction a b h) (delta x)) = delta x
-    rw [induced_delta, induced_delta]
-    change delta (a ⊔ (x ⊓ b)) = delta x
-    rw [inf_eq_left.mpr hx.2, sup_eq_right.mpr hx.1]
-  exact closure_minimal hgen hclosed hf
+  apply repr_injective
+  funext φ
+  rw [induced_repr, induced_repr]
+  apply repr_eq_of_agree_on_generatedClosure f _ hf
+  intro x hx
+  change φ.val (a ⊔ (x ⊓ b)) = φ.val x
+  rw [inf_eq_left.mpr hx.2, sup_eq_right.mpr hx.1]
 
 end FBLOverLattice

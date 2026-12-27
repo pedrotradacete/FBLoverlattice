@@ -223,30 +223,17 @@ theorem exists_functionModel_isomorphism (L : Type u) [DistribLattice L] [Nonemp
     Subtype.ext (funext fun φ => repr_delta x φ)
   have hrange : IsClosed (U.range : Set (FunctionSpace L)) :=
     hanti.isClosed_range Uc.uniformContinuous
-  have htarget : (generatedFunctionLattice L : Set (FunctionSpace L)) ⊆ U.range := by
-    apply closure_minimal _ hrange
-    apply VectorSublattice.generated_le
-    rintro _ ⟨x, rfl⟩
-    exact ⟨delta x, hdelta x⟩
-  let S : VectorSublattice (FBL L) := {
-    carrier := {f | U f ∈ generatedFunctionLattice L}
-    zero_mem' := by
-      change U 0 ∈ generatedFunctionLattice L
-      rw [map_zero]
-      exact (generatedFunctionLattice L).zero_mem
-    add_mem' := fun hf hg => by
-      change U (_ + _) ∈ generatedFunctionLattice L
-      rw [map_add]
-      exact (generatedFunctionLattice L).add_mem hf hg
-    smul_mem' := fun r _ hf => by
-      change U (r • _) ∈ generatedFunctionLattice L
-      rw [map_smul]
-      exact (generatedFunctionLattice L).smul_mem r hf
-    sup_mem' := fun hf hg => by
-      change U (_ ⊔ _) ∈ generatedFunctionLattice L
-      rw [SupHomClass.map_sup]
-      exact (generatedFunctionLattice L).sup_mem hf hg }
-  have hgen : (FVL L : Set (FBL L)) ⊆ S := by
+  have htarget : generatedFunctionLattice L ≤ U.range :=
+    VectorSublattice.topologicalClosure_minimal
+      (VectorSublattice.generated_le (Set.range_subset_iff.mpr fun x => ⟨delta x, hdelta x⟩))
+      hrange
+  -- The preimage of the function model is a closed sublattice containing the generators.
+  let B := generatedFunctionLattice L
+  let S := VectorSublattice.ofAbsClosed (B.toSubmodule.comap U.toLinearMap) (fun x hx => by
+    change U |x| ∈ B
+    rw [U.map_abs]
+    exact B.abs_mem hx)
+  have hgen : FVL L ≤ S := by
     apply VectorSublattice.generated_le
     rintro _ ⟨x, rfl⟩
     change U (delta x) ∈ generatedFunctionLattice L
@@ -255,7 +242,7 @@ theorem exists_functionModel_isomorphism (L : Type u) [DistribLattice L] [Nonemp
   have hclosed : IsClosed (S : Set (FBL L)) :=
     (VectorSublattice.isClosed_topologicalClosure _).preimage Uc.continuous
   have hmem (f : FBL L) : U f ∈ generatedFunctionLattice L :=
-    closure_minimal hgen hclosed ((dense_FVL L) f)
+    VectorSublattice.topologicalClosure_minimal hgen hclosed ((dense_FVL L) f)
   let V : VecLatHom (FBL L) (FunctionModel L) := {
     toFun := fun f => ⟨U f, hmem f⟩
     map_add' := fun f g => Subtype.ext (U.map_add' f g)

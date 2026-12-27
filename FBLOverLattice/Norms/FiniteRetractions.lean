@@ -8,23 +8,20 @@ open scoped ENNReal BigOperators
 
 namespace FBLOverLattice
 
-/-- Every finite set is fixed by a lattice endomorphism with finite range. -/
+/-- Every finite set in `L` is fixed by a lattice endomorphism on `L` with finite range. -/
 def FiniteLatticeRetractions (L : Type*) [Lattice L] : Prop :=
   ∀ (n : ℕ) (x : Fin n → L), ∃ r : LatticeHom L L,
     (Set.range r).Finite ∧ ∀ i, r (x i) = x i
 
-/-- Representing a lattice expression in canonical generators evaluates the same
-expression on the scalar values of the character. -/
+/-- Representing a lattice linear expression in the canonical generators evaluates the same
+expression on the scalar values of `φ : Dual L`. -/
 theorem repr_lattice_expression {L : Type*} [Lattice L] [Nonempty L]
     {n : ℕ} (x : Fin n → L) (t : LLexpr n) (φ : Dual L) :
     repr (LLexpr.eval (fun i => delta (x i)) t) φ =
-      LLexpr.eval (fun i => φ.val (x i)) t := by
-  have h := LLexpr.map_eval
-    (VecLatHom.ofIsVecLatHom (evalCLM φ) (repr_isVecLatHom φ))
-    (fun i => delta (x i)) t
-  change repr (LLexpr.eval (fun i => delta (x i)) t) φ =
-    LLexpr.eval (fun i => repr (delta (x i)) φ) t at h
-  simpa only [repr_delta] using h
+      LLexpr.eval (fun i => φ.val (x i)) t :=
+  (LLexpr.map_eval (VecLatHom.ofIsVecLatHom _ (repr_isVecLatHom φ))
+    (fun i => delta (x i)) t).trans
+      (congrArg (fun y => LLexpr.eval y t) (funext fun i => repr_delta (x i) φ))
 
 /-- A lattice expression satisfies the reverse norm inequality whenever its
 finitely many generators are fixed by a factorization through a finite lattice. -/
@@ -42,14 +39,11 @@ theorem norm_le_freeNorm_of_finite_factor
   have hS : ‖S‖ ≤ 1 := by
     rw [norm_lift T hT]
     exact ciSup_le fun y => norm_delta_le_one (j y)
-  have hSg : S g = f := by
-    have heval := LLexpr.map_eval (VecLatHom.ofIsVecLatHom S (lift_isVecLatHom T hT))
-      (fun i => delta (r (x i))) t
-    change S g = LLexpr.eval (fun i => S (delta (r (x i)))) t at heval
-    rw [heval]
-    change LLexpr.eval (fun i => lift T hT (delta (r (x i)))) t = f
-    simp only [lift_delta, T, LatticeHom.comp_apply, hx]
-    rfl
+  have hgen (i : Fin n) : S (delta (r (x i))) = delta (x i) :=
+    (lift_delta T hT _).trans (congrArg delta (hx i))
+  have hSg : S g = f :=
+    (LLexpr.map_eval (VecLatHom.ofIsVecLatHom S (lift_isVecLatHom T hT))
+      (fun i => delta (r (x i))) t).trans (congrArg (fun y => LLexpr.eval y t) (funext hgen))
   have hfree : freeENorm (repr g) ≤ freeENorm (repr f) := by
     refine iSup_le fun m => iSup_le fun φ => iSup_le fun hφ => ?_
     let ψ : Fin m → Dual L := fun i =>

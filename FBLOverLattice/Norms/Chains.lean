@@ -6,8 +6,7 @@ noncomputable section
 
 namespace FBLOverLattice
 
-/-- Rounding down to a finite subset, with its minimum as the lower endpoint,
-produces a finite-range lattice retraction on a chain. -/
+/-- On a linearly ordered lattice, every finite set is fixed by a finite-range lattice retraction. -/
 theorem linearOrder_finite_retractions (L : Type*) [LinearOrder L] [Nonempty L] :
     FiniteLatticeRetractions L := by
   classical

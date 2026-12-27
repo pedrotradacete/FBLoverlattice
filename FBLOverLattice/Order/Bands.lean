@@ -110,9 +110,8 @@ theorem principalBand_not_trivial_of_disjoint {X : Type*} [AddCommGroup X] [Latt
         rintro _ rfl _ rfl
         exact hd)
     have hbB : b ∈ (Band.generated ({a} : Set X) : Set X) := by rw [hall]; trivial
-    have hbb := hsub hbB b (Set.mem_singleton _)
-    have hz : |b| = 0 := by simpa only [IsVLDisjoint, inf_idem] using hbb
-    exact hb ((abs_eq_zero_iff_zero b).mp hz)
+    exact hb (disjointComplement_inter_eq_zero ({b} : Set X)
+      ⟨Set.mem_singleton b, hsub hbB⟩)
 
 section Corollaries
 variable {L : Type*} [Lattice L] [Nonempty L]
@@ -149,28 +148,17 @@ theorem no_atoms_of_projectionBands_trivial (a : FBL L) : ¬ IsVLAtom a := by
       Band.subset_generated _ (Set.mem_singleton _)
     rw [← hPband, hzero] at hmem
     exact ha.ne_zero hmem
-  · let x := Classical.choice ‹Nonempty L›
-    have hmem : delta x ∈ (Band.generated ({a} : Set (FBL L)) : Set (FBL L)) := by
+  · obtain ⟨b, c, _, _, hb, hc, hbc⟩ := exists_disjoint_nonzero_positive (L := L)
+    -- If the atomic band were the whole space, b would be a nonzero multiple of a.
+    have hmem : b ∈ (Band.generated ({a} : Set (FBL L)) : Set (FBL L)) := by
       rw [← hPband, hall]
       trivial
     rw [principalBand_eq_smul_of_isVLAtom ha] at hmem
-    obtain ⟨c, hc⟩ := hmem
-    let φ := constantDual L 1 (by norm_num)
-    let ψ := constantDual L (-1) (by norm_num)
-    have hp : 0 ≤ repr a φ := by
-      have h := (le_iff_repr_le _ _).mp ha.pos.le φ
-      simpa only [repr_zero] using h
-    have hn : 0 ≤ repr a ψ := by
-      have h := (le_iff_repr_le _ _).mp ha.pos.le ψ
-      simpa only [repr_zero] using h
-    have hcp := congrArg (fun f : FBL L => repr f φ) hc
-    have hcn := congrArg (fun f : FBL L => repr f ψ) hc
-    simp only [repr_delta, repr_smul] at hcp hcn
-    change (1 : ℝ) = c * repr a φ at hcp
-    change (-1 : ℝ) = c * repr a ψ at hcn
-    have hcpos : 0 < c := by nlinarith
-    have := mul_nonneg hcpos.le hn
-    linarith
+    obtain ⟨r, hr⟩ := hmem
+    have hr0 : r ≠ 0 := fun h => hb (hr.trans (h ▸ zero_smul ℝ a))
+    have heq : r⁻¹ • b = a := (congrArg (r⁻¹ • ·) hr).trans (inv_smul_smul₀ hr0 a)
+    have hd : IsVLDisjoint a c := heq ▸ hbc.smul_left r⁻¹
+    exact principalBand_not_trivial_of_disjoint ha.ne_zero hc hd (.inr (hPband.symm.trans hall))
 
 end Corollaries
 end FBLOverLattice

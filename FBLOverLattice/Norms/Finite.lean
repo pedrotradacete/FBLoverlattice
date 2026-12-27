@@ -10,7 +10,8 @@ open scoped ENNReal
 
 namespace FBLOverLattice
 
-/-- The arbitrarily small cutoff perturbation errors give an exact quotient norm. -/
+/-- Existence of approximately norm-preserving extensions to the entire cube implies the exact
+norm identity for finite lattices. -/
 theorem norm_eq_freeNorm_of_cube_approximations {L : Type*}
     [Fintype L] [Lattice L] [Nonempty L] (f : FBL L)
     (h : ∀ (δ η : ℝ), 0 < δ → 0 < η →
@@ -38,7 +39,7 @@ theorem norm_eq_freeNorm_of_cube_approximations {L : Type*}
     nlinarith
   exact hbound.trans_eq heq
 
-/-- The quotient norm is the admissible-family norm when the generating lattice is finite. -/
+/-- The quotient free norm is the admissible-family norm when the generating lattice is finite. -/
 theorem norm_eq_freeNorm_finite {L : Type*} [Fintype L] [Lattice L] [Nonempty L]
     (f : FBL L) : ‖f‖ = freeNorm (repr f) :=
   norm_eq_freeNorm_of_cube_approximations f (exists_cube_extension_perturbed f)

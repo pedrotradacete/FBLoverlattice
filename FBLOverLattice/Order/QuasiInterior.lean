@@ -1,6 +1,6 @@
 import FBLOverLattice.Representation.FunctionModel
 import FBLOverLattice.Representation.EndpointBounds
-import BanLat.QuasiInteriorPoint
+import BanLat.Functionals.StrictlyPositive.QuasiInteriorPoint
 import Mathlib.Topology.UniformSpace.Dini
 
 /-! # Quasi-interior points and strictly positive homogeneous functions -/
@@ -13,24 +13,12 @@ namespace FBLOverLattice
 /-- A quasi-interior point gives strictly positive values at every nonzero element in `Dual L`. -/
 theorem quasiInterior_repr_strictly_positive {L : Type*} [Lattice L] [Nonempty L]
     (u : FBL L) (hu : QuasiInteriorPoint u) (φ : Dual L) (hφ : φ ≠ zeroDual L) :
-    0 < repr u φ := by
-  have hnonneg : 0 ≤ repr u φ := by
-    simpa only [repr_zero] using (le_iff_repr_le 0 u).mp hu.1 φ
-  by_contra hn
-  have huz : repr u φ = 0 := le_antisymm (le_of_not_gt hn) hnonneg
-  have hideal : (OrderIdeal.principal u : Set (FBL L)) ⊆ {g | repr g φ = 0} := by
-    intro g hg
-    obtain ⟨c, hc, hgc⟩ := hg
-    have h := (le_iff_repr_le _ _).mp hgc φ
-    simp only [repr_abs, repr_smul, huz, abs_zero, mul_zero] at h
-    exact abs_eq_zero.mp (le_antisymm h (abs_nonneg _))
-  have hclosed : IsClosed {g : FBL L | repr g φ = 0} :=
-    isClosed_eq (evalCLM φ).continuous continuous_const
-  apply hφ
-  apply Subtype.ext
-  funext x
-  have h := closure_minimal hideal hclosed (hu.2 (delta x))
-  exact (repr_delta x φ).symm.trans h
+    0 < repr u φ :=
+  (quasiInteriorPoint_iff_forall_dual_apply_pos hu.1).mp hu (evalCLM φ)
+    (StrongDual.nonneg_iff.mpr fun _ hx =>
+      (VecLatHom.ofIsVecLatHom _ (repr_isVecLatHom φ)).map_nonneg hx)
+    (fun h => hφ (Subtype.ext (funext fun x =>
+      (repr_delta x φ).symm.trans (DFunLike.congr_fun h (delta x)))))
 
 /-- Uniform convergence of represented functions implies convergence in the quotient free norm. -/
 theorem tendsto_of_asContinuousFunction_tendsto {L : Type*} [Lattice L] [Nonempty L]

@@ -6,7 +6,7 @@ noncomputable section
 open scoped BigOperators ENNReal
 namespace FBLOverLattice
 
-/-- Nonnegative weights can be absorbed into characters of a positively homogeneous
+/-- Nonnegative weights can be absorbed into elements of `Dual L` by a positively homogeneous
 function, so weighted admissible tests are bounded by its finite-family norm. -/
 theorem weighted_admissible_family_le_freeNorm {L : Type*} [Lattice L]
     (f : Dual L → ℝ) (hf : PositivelyHomogeneous f) (hfin : freeENorm f ≠ ⊤)
@@ -35,8 +35,8 @@ theorem weighted_admissible_family_le_freeNorm {L : Type*} [Lattice L]
   simp only [heval, abs_mul, abs_of_nonneg (hr _)] at ht
   exact ht
 
-/-- A weighted family with coordinate sum bound `D > 0` tests a homogeneous
-function to at most `D` times its finite-family norm. -/
+/-- A weighted family on `Dual L` with coordinate sum bound by `D > 0` yields sum of absolute
+values of the function evaluated at those points, bounded by `D` times its free norm. -/
 theorem weighted_family_le_freeNorm {L : Type*} [Lattice L]
     (f : Dual L → ℝ) (hf : PositivelyHomogeneous f) (hfin : freeENorm f ≠ ⊤)
     {n : ℕ} (φ : Fin n → Dual L) (r : Fin n → ℝ) (hr : ∀ i, 0 ≤ r i)
