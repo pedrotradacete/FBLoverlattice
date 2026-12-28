@@ -1,14 +1,12 @@
-
 import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 
 /-! # Lattice approximation for a fixed target
 
-This is the finite-cover argument of Mathlib's
-`ContinuousMap.sublattice_closure_eq_top`, with two-point interpolation required
-only for the target function under consideration. This is an adaptation of the
-Stone-Weierstrass theorem for lattices, which is used to prove the local-to-global
-extension principle for lattice homomorphisms with a fixed finite target. The
-original version of the theorem is due to Kim Morrison and Heather Macbeth from 2021.
+This file adapts Kim Morrison and Heather Macbeth's Lean proof of
+`ContinuousMap.sublattice_closure_eq_top` in Mathlib. Copyright (c) 2021 Kim Morrison. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Kim Morrison, Heather Macbeth. Here the finite-cover argument
+requires two-point interpolation only for the chosen target function.
 -/
 
 noncomputable section
