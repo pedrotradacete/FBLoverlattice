@@ -180,7 +180,7 @@ generators. For 7.2 it gives an explicit nonzero kernel element for the same
 diamond inclusion used in 7.5. For 7.4, when
 the image contains both endpoints, surjectivity is equivalent to injectivity
 of `imageBoundaryMap`. Lean proves the [boundary representation](FBLOverLattice/Representation/Boundary.lean#L13)
-by [two-point interpolation](FBLOverLattice/Density/StoneWeierstrass.lean#L18)
+by [two-point interpolation](FBLOverLattice/Density/StoneWeierstrass.lean#L22)
 and extends functions by [Tietze’s theorem](FBLOverLattice/Operators/Tietze.lean#L12).
 
 **7.6–7.7.** Operators between Banach lattices are linear lattice homomorphisms

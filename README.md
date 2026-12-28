@@ -41,7 +41,3 @@ example {L : Type*} [LinearOrder L] [Nonempty L] (f : FBLOverLattice.FBL L) :
 Please cite the paper using the [citation metadata](CITATION.cff) and identify
 the Git commit you used. The Lean code is licensed under the
 [Apache License 2.0](LICENSE).
-
-The [two-point interpolation proof](FBLOverLattice/Density/StoneWeierstrass.lean)
-adapts the finite-cover argument in [Mathlib’s Stone–Weierstrass theorem](https://github.com/leanprover-community/mathlib4/blob/56a005855ea17e0b0958f73ec801ae140b0a1679/Mathlib/Topology/ContinuousMap/StoneWeierstrass.lean)
-by Kim Morrison and Heather Macbeth (copyright © 2021 Kim Morrison, Apache-2.0).
